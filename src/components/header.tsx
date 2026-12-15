@@ -1,11 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { IoIosMenu } from "react-icons/io";
-import { SlClose } from "react-icons/sl";
-import { AnimatePresence, motion, cubicBezier } from "framer-motion";
-import { ShoppingCart, UserRound } from "lucide-react";
+import useSWR from "swr";
+import {
+  ChevronDown,
+  Heart,
+  LayoutDashboard,
+  LayoutGrid,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  ShoppingCart,
+  UserRound,
+  X,
+} from "lucide-react";
 import {
   ClerkLoaded,
   SignedIn,
@@ -13,291 +24,406 @@ import {
   UserButton,
   useUser,
 } from "@clerk/nextjs";
-import useBasketStore from "@/store/store";
-
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PiInstagramLogo, PiWhatsappLogo } from "react-icons/pi";
-import SearchInput from "./Search-input";
-import Image from "next/image";
 import { brandImage } from "@/asset";
+import { getCategory } from "@/lib/api";
+import { imageUrl } from "@/lib/image-url";
+import { useHydrated } from "@/lib/use-hydrated";
+import { getEffectivePrice } from "@/lib/product-pricing";
+import { STORE } from "@/lib/store-info";
+import { currencyFormatter } from "@/utilis/formatter";
+import useBasketStore from "@/store/store";
+import useFavoritesStore from "@/store/favorites";
+import SearchInput from "./Search-input";
+import { naira_sign } from "./product-card";
+import type { CardCategory } from "./collection-card";
+import { containerClass } from "./section-header";
 
-/* ---------------- NAV LINKS ---------------- */
+// Store management screen; any signed-in user can open it.
+const ADMIN_HREF = "/admin-studio-annesecret";
+
+const WHATSAPP = STORE.whatsapp;
+const PHONE = STORE.phone;
+const ADDRESS = STORE.address;
 
 const navLinks = [
-  { title: "shop", href: "/products" },
-  { title: "collections", href: "/service" },
-  { title: "brands", href: "/brands" },
-  // { title: "about", href: "/about-us" },
-  { title: "contact", type: "dropdown" },
-  { title: "my orders", href: "/order", auth: true },
+  { title: "Shop all", href: "/products" },
+  { title: "Categories", href: "/service" },
+  { title: "Brands", href: "/brands" },
+  { title: "Favourites", href: "/favorites" },
+  { title: "My orders", href: "/order", auth: true },
 ];
 
-const socials = [
-  {
-    icon: <PiInstagramLogo strokeWidth={3} size={30} />,
-    label: "Instagram",
-    // href: "https://www.instagram.com/annas_secrets?igsh=a2hkZ2dkZWdpMTE5",
-    href: "",
-  },
-  {
-    icon: <PiWhatsappLogo strokeWidth={3} size={30} />,
-    label: "WhatsApp",
-    // href: "https://wa.me/2348060665069",
-    // href: "https://wa.me/2348023113621?text=Hello%Brand%name!%20I%20would%20like%20to%20inquire%20about%20your%20products.",
-    href: "",
-  },
-];
+const iconLink =
+  "flex items-center gap-1.5 text-ink transition-colors hover:text-brand";
 
-/* ---------------- ANIMATIONS ---------------- */
-
-const menuVars = {
-  initial: { scaleY: 0 },
-  animate: {
-    scaleY: 1,
-    transition: {
-      duration: 0.5,
-      ease: cubicBezier(0.12, 0, 0.39, 0),
-    },
-  },
-  exit: {
-    scaleY: 0,
-    transition: {
-      delay: 0.5,
-      duration: 0.5,
-      ease: cubicBezier(0.22, 1, 0.36, 1),
-    },
-  },
-};
-
-const containerVars = {
-  initial: {
-    transition: { staggerChildren: 0.09, staggerDirection: -1 },
-  },
-  open: {
-    transition: { delayChildren: 0.3, staggerChildren: 0.09 },
-  },
-};
-
-const mobileLinkVars = {
-  initial: {
-    y: "30vh",
-    transition: {
-      duration: 0.5,
-      ease: cubicBezier(0.37, 0, 0.63, 1),
-    },
-  },
-  open: {
-    y: 0,
-    transition: {
-      duration: 0.7,
-      ease: cubicBezier(0, 0.55, 0.45, 1),
-    },
-  },
-};
-
-/* ---------------- HEADER ---------------- */
+const Badge = ({ value }: { value: number }) =>
+  value > 0 ?
+    <span className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white">
+      {value > 99 ? "99+" : value}
+    </span>
+  : null;
 
 const Header = () => {
-  const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useUser();
+  const hydrated = useHydrated();
 
-  const toggleMenu = () => setOpen((prev) => !prev);
+  const { data: categories } = useSWR("get/categories", getCategory);
 
-  const itemCount = useBasketStore((state) =>
-    state.items.reduce((acc, item) => acc + item.quantity, 0),
+  const itemCount = useBasketStore((s) =>
+    s.items.reduce((acc, item) => acc + item.quantity, 0),
   );
+  const cartTotal = useBasketStore((s) =>
+    s.items.reduce(
+      (acc, item) => acc + getEffectivePrice(item.product) * item.quantity,
+      0,
+    ),
+  );
+  const favoritesCount = useFavoritesStore((s) => s.items.length);
+
+  // Close the drawer with Escape and stop the page scrolling behind it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="fixed top-3 left-0 right-0 z-50 max-w-[1550px] mx-auto px-2">
-      <header className="flex items-center justify-between rounded-md bg-white px-4 md:px-8 lg:px-16 py-1">
-        {/* LOGO */}
-        <main className=" flex items-center gap-5">
-          <Link href="/" className="text-lg md:text-xl font-bold text-black/75">
-            <Image
-              src={brandImage}
-              width={40}
-              height={40}
-              alt="brand-image"
-              className=" rounded-full"
-            />
-          </Link>
-          <div className=" hidden md:flex">
-            <SearchInput />
+    <header className="sticky top-0 z-50 w-full bg-white">
+      {/* Top info strip */}
+      <div className="border-b border-line bg-cream-nav">
+        <div
+          className={`${containerClass} flex h-10 items-center justify-between gap-4 text-[12px] font-medium text-ink md:h-12`}
+        >
+          <p className="hidden truncate text-ink-dark md:block">
+            Your body. Your confidence.
+          </p>
+          <div className="hidden items-center gap-6 md:flex">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 shrink-0 text-brand" aria-hidden />
+              {ADDRESS}
+            </span>
+            <a
+              href={WHATSAPP.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 transition-colors hover:text-brand"
+            >
+              <MessageCircle
+                className="h-4 w-4 shrink-0 text-brand"
+                aria-hidden
+              />
+              WhatsApp: {WHATSAPP.label}
+            </a>
           </div>
-        </main>
-
-        {/* DESKTOP NAV */}
-        <nav className="hidden lg:flex items-center gap-8">
-          {navLinks.map((link) => {
-            if (link.auth && !user) return null;
-
-            if (link.type === "dropdown") {
-              return (
-                <DropdownMenu key={link.title}>
-                  <DropdownMenuTrigger className="text-sm font-bold capitalize text-[#57524b] outline-none">
-                    {link.title}
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start">
-                    {socials.map((social) => (
-                      <DropdownMenuItem key={social.label} asChild>
-                        <Link
-                          href={social.href}
-                          target="_blank"
-                          className=" flex items-center gap-4"
-                        >
-                          {social.icon}
-                          {social.label}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              );
-            }
-
-            return (
-              <Link
-                key={link.title}
-                href={link.href!}
-                className="text-sm font-bold capitalize text-[#57524b]"
-              >
-                {link.title}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* ACTIONS */}
-        <div className="flex items-center gap-6">
-          <ClerkLoaded>
-            {user ?
-              <SignedIn>
-                <div className="flex items-center gap-2">
-                  <UserButton />
-                  <span className="hidden sm:block text-sm font-semibold capitalize">
-                    {user.firstName}
-                  </span>
-                </div>
-              </SignedIn>
-            : <SignInButton>
-                <UserRound size={24} className="cursor-pointer text-black" />
-              </SignInButton>
-            }
-          </ClerkLoaded>
-
-          <Link href="/cart-page" className="relative p-3">
-            <ShoppingCart size={24} />
-            {itemCount > 0 && (
-              <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs font-bold text-white">
-                {itemCount}
-              </span>
-            )}
-          </Link>
-
-          <IoIosMenu
-            size={26}
-            className="lg:hidden cursor-pointer text-black/70"
-            onClick={toggleMenu}
-          />
+          <a
+            href={PHONE.href}
+            className="flex shrink-0 items-center gap-1.5 text-ink-dark transition-colors hover:text-brand"
+          >
+            <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            Call us: {PHONE.label}
+          </a>
+          <a
+            href={WHATSAPP.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-brand md:hidden"
+          >
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+            WhatsApp
+          </a>
         </div>
-      </header>
-
-      <div className="md:hidden mt-4 mx-2">
-        <SearchInput />
       </div>
 
-      {/* MOBILE NAV */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            variants={menuVars}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="fixed inset-0 z-40 origin-top bg-white px-4 py-10"
+      {/* Main bar */}
+      <div className="border-b border-line-light bg-white">
+        <div
+          className={`${containerClass} flex h-16 items-center gap-3 md:h-[72px] md:gap-4`}
+        >
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            className="shrink-0 rounded-lg p-1.5 text-ink transition-colors hover:bg-brand-subtle hover:text-brand md:hidden"
           >
-            <div className="relative flex h-full flex-col">
-              <SlClose
-                size={26}
-                className="absolute right-6 top-4 cursor-pointer"
-                onClick={toggleMenu}
-              />
+            <Menu className="h-[22px] w-[22px]" aria-hidden />
+          </button>
 
-              <motion.div
-                variants={containerVars}
-                initial="initial"
-                animate="open"
-                className="flex flex-1 flex-col items-center justify-center gap-6"
+          <Link
+            href="/"
+            aria-label="Annas Secrets home"
+            className="flex shrink-0 items-center gap-2"
+          >
+            <Image
+              src={brandImage}
+              width={44}
+              height={44}
+              alt=""
+              className="h-10 w-10 rounded-full md:h-11 md:w-11"
+              priority
+            />
+            <span className="hidden text-lg font-bold text-ink-dark sm:block">
+              Annas Secrets
+            </span>
+          </Link>
+
+          {/* Categories */}
+          <div className="hidden shrink-0 md:block">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="group flex h-10 items-center gap-1.5 rounded-lg border border-line px-3.5 text-[13px] font-medium text-ink outline-none transition-all duration-200 hover:border-brand hover:bg-brand-subtle hover:text-brand data-[state=open]:border-brand data-[state=open]:text-brand">
+                <LayoutGrid className="h-4 w-4" aria-hidden />
+                Categories
+                <ChevronDown
+                  className="h-4 w-4 transition-transform duration-300 group-data-[state=open]:rotate-180"
+                  aria-hidden
+                />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                sideOffset={8}
+                className="w-[min(520px,90vw)] overflow-hidden rounded-xl border-line p-0 shadow-brand-lg"
               >
-                {navLinks.map((link) => {
-                  if (link.auth && !user) return null;
+                <div className="border-b border-line-light px-4 py-3">
+                  <p className="text-[15px] font-semibold text-ink-dark">
+                    Categories
+                  </p>
+                </div>
+                <div className="grid max-h-[min(62vh,480px)] grid-cols-2 gap-2 overflow-y-auto p-3">
+                  {((categories ?? []) as CardCategory[]).map((category) => (
+                    <Link
+                      key={category._id}
+                      href={`/products/${category.slug?.current ?? ""}`}
+                      className="group/item flex items-center gap-3 rounded-xl border border-line bg-white p-2.5 transition-all hover:border-brand hover:bg-brand-subtle active:scale-[0.99]"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-cream-card">
+                        {category.image ?
+                          <Image
+                            src={imageUrl(category.image).url()}
+                            alt=""
+                            width={44}
+                            height={44}
+                            className="h-11 w-11 object-cover"
+                          />
+                        : <LayoutGrid
+                            className="h-5 w-5 text-brand"
+                            aria-hidden
+                          />
+                        }
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-bold capitalize text-ink-dark group-hover/item:text-brand">
+                        {category.name}
+                      </span>
+                    </Link>
+                  ))}
+                  {!categories && (
+                    <p className="col-span-2 px-1 py-2 text-sm text-ink-light">
+                      Loading categories…
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center justify-between border-t border-line-light px-4 py-2.5 text-[13px] font-semibold">
+                  <Link href="/products" className="text-brand hover:underline">
+                    Shop all products →
+                  </Link>
+                  <Link href="/brands" className="text-ink hover:text-brand">
+                    Browse brands →
+                  </Link>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
 
-                  if (link.type === "dropdown") {
-                    return (
-                      <div key={link.title} className="text-center">
-                        <p className="font-bold capitalize text-lg text-[#57524b] mb-2">
-                          contact
-                        </p>
-                        <div className="flex flex-col gap-2">
-                          {socials.map((social) => (
-                            <Link
-                              key={social.label}
-                              href={social.href}
-                              target="_blank"
-                              onClick={toggleMenu}
-                              className="text-sm font-semibold text-[#57524b]"
-                            >
-                              {social.label}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  }
+          {/* Search */}
+          <div className="hidden flex-1 md:flex">
+            <SearchInput />
+          </div>
 
-                  return (
-                    <MobileNavLink
-                      key={link.title}
-                      title={link.title}
-                      href={link.href!}
-                      onClose={toggleMenu}
-                    />
-                  );
-                })}
-              </motion.div>
+          {/* Actions */}
+          <div className="ml-auto flex shrink-0 items-center gap-4 md:ml-0 lg:gap-5">
+            <ClerkLoaded>
+              {user ?
+                <SignedIn>
+                  <div className="flex items-center gap-2">
+                    <UserButton>
+                      <UserButton.MenuItems>
+                        <UserButton.Link
+                          label="Admin Studio"
+                          labelIcon={
+                            <LayoutDashboard className="h-4 w-4" aria-hidden />
+                          }
+                          href={ADMIN_HREF}
+                        />
+                      </UserButton.MenuItems>
+                    </UserButton>
+                    <Link
+                      href="/order"
+                      className="hidden text-[13px] font-medium text-ink transition-colors hover:text-brand lg:block"
+                    >
+                      My orders
+                    </Link>
+                  </div>
+                </SignedIn>
+              : <SignInButton>
+                  <button type="button" className={iconLink}>
+                    <UserRound className="h-5 w-5 shrink-0" aria-hidden />
+                    <span className="hidden text-[13px] font-medium lg:block">
+                      Sign in
+                    </span>
+                  </button>
+                </SignInButton>
+              }
+            </ClerkLoaded>
+
+            <Link
+              href="/products"
+              className="hidden items-center rounded-full bg-brand px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-brand-hover lg:inline-flex"
+            >
+              Shop all
+            </Link>
+
+            <Link
+              href="/favorites"
+              aria-label={`Favourites${hydrated && favoritesCount ? `, ${favoritesCount} items` : ""}`}
+              className={`${iconLink} hidden md:flex`}
+            >
+              <span className="relative">
+                <Heart className="h-5 w-5 shrink-0" aria-hidden />
+                <Badge value={hydrated ? favoritesCount : 0} />
+              </span>
+            </Link>
+
+            <Link
+              href="/cart-page"
+              aria-label={`Cart${hydrated && itemCount ? `, ${itemCount} items` : ""}`}
+              className={iconLink}
+            >
+              <span className="relative">
+                <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden />
+                <Badge value={hydrated ? itemCount : 0} />
+              </span>
+              <span className="ml-1 hidden text-left lg:block">
+                <span className="mb-0.5 block text-[10px] leading-none text-ink-light">
+                  Cart
+                </span>
+                <span className="block text-[13px] font-semibold leading-tight text-ink-dark">
+                  {naira_sign} {currencyFormatter(hydrated ? cartTotal : 0)}
+                </span>
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Mobile search */}
+        <div className={`${containerClass} pb-3 md:hidden`}>
+          <SearchInput />
+        </div>
+      </div>
+
+      {/* Mobile drawer */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-[60] md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={closeMenu}
+            className="absolute inset-0 bg-ink-dark/40"
+          />
+          <nav className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col overflow-y-auto bg-white shadow-brand-lg">
+            <div className="flex items-center justify-between border-b border-line-light px-4 py-4">
+              <span className="text-lg font-bold text-ink-dark">Menu</span>
+              <button
+                type="button"
+                onClick={closeMenu}
+                aria-label="Close menu"
+                className="rounded-lg p-1.5 text-ink hover:bg-brand-subtle hover:text-brand"
+              >
+                <X className="h-5 w-5" aria-hidden />
+              </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+
+            <ul className="px-2 py-3">
+              {navLinks
+                .filter((link) => !link.auth || user)
+                .map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={closeMenu}
+                      className="block rounded-lg px-3 py-2.5 text-[15px] font-semibold text-ink-dark hover:bg-brand-subtle hover:text-brand"
+                    >
+                      {link.title}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+
+            {categories && categories.length > 0 && (
+              <div className="border-t border-line-light px-4 py-3">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-ink-light">
+                  Categories
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(categories as CardCategory[]).map((category) => (
+                    <Link
+                      key={category._id}
+                      href={`/products/${category.slug?.current ?? ""}`}
+                      onClick={closeMenu}
+                      className="truncate rounded-lg border border-line px-3 py-2 text-[13px] font-semibold capitalize text-ink-dark hover:border-brand hover:text-brand"
+                    >
+                      {category.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-auto space-y-2 border-t border-line-light bg-cream-nav px-4 py-4 text-[13px] text-ink">
+              <a
+                href={WHATSAPP.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-brand"
+              >
+                <MessageCircle className="h-4 w-4 text-brand" aria-hidden />
+                WhatsApp: {WHATSAPP.label}
+              </a>
+              <a
+                href={PHONE.href}
+                className="flex items-center gap-2 hover:text-brand"
+              >
+                <Phone className="h-4 w-4 text-brand" aria-hidden />
+                Call: {PHONE.label}
+              </a>
+              <p className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-brand" aria-hidden />
+                {ADDRESS}
+              </p>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
   );
 };
 
 export default Header;
-
-/* ---------------- MOBILE LINK ---------------- */
-
-type MobileNavLinkProps = {
-  title: string;
-  href: string;
-  onClose: () => void;
-};
-
-const MobileNavLink = ({ title, href, onClose }: MobileNavLinkProps) => {
-  return (
-    <motion.div
-      variants={mobileLinkVars}
-      onClick={onClose}
-      className="text-xl capitalize"
-    >
-      <Link href={href} className="font-bold text-[#57524b]">
-        {title}
-      </Link>
-    </motion.div>
-  );
-};

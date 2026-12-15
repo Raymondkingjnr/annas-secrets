@@ -123,6 +123,58 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------
+   Annas Secrets brand theme (from annasecret.com, Dec 2026)
+   Colors are RGB channels so Tailwind opacity modifiers work:
+   bg-brand, bg-brand/10, text-ink-dark, border-line, bg-cream-card …
+   (see theme.extend in tailwind.config.ts). Kept separate from the
+   shadcn tokens above so existing pages are unaffected.
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    --brand-primary: 204 89 45; /* #CC592D buttons, links, accents */
+    --brand-primary-hover: 181 72 31; /* #B5481F primary hover */
+    --brand-primary-dark: 145 54 18; /* #913612 pressed / strong accent */
+    --brand-primary-light: 232 124 82; /* #E87C52 light accent */
+    --brand-primary-subtle: 251 234 225; /* #FBEAE1 tinted backgrounds, chips */
+    --brand-bg-page: 253 251 247; /* #FDFBF7 page background */
+    --brand-bg-navbar: 255 250 244; /* #FFFAF4 navbar / footer background */
+    --brand-bg-card: 250 240 230; /* #FAF0E6 cards */
+    --brand-bg-card-header: 247 233 220; /* #F7E9DC card header */
+    --brand-bg-card-footer: 244 226 210; /* #F4E2D2 card footer */
+    --brand-text-dark: 45 19 5; /* #2D1305 headings */
+    --brand-text-mid: 90 56 37; /* #5A3825 body text */
+    --brand-text-light: 143 110 88; /* #8F6E58 muted text */
+    --brand-border: 236 220 206; /* #ECDCCE borders */
+    --brand-border-light: 242 231 220; /* #F2E7DC subtle borders */
+    --brand-whatsapp: 37 211 102; /* #25D366 WhatsApp buttons */
+
+    --brand-gradient-hero: linear-gradient(
+      105deg,
+      #f8eee3 0%,
+      #f5dec9 45%,
+      #eecdad 100%
+    );
+    --brand-gradient-banner: linear-gradient(
+      135deg,
+      #f6ecdf 0%,
+      #f2dac5 50%,
+      #e9c5a7 100%
+    );
+
+    --brand-shadow-sm: 0 2px 8px rgba(90, 40, 10, 0.05);
+    --brand-shadow-md: 0 6px 20px rgba(90, 40, 10, 0.08);
+    --brand-shadow-lg: 0 12px 32px rgba(90, 40, 10, 0.12);
+
+    --brand-radius-sm: 8px;
+    --brand-radius-md: 12px;
+    --brand-radius-lg: 18px;
+    --brand-radius-pill: 50px;
+
+    --brand-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

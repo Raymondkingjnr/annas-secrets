@@ -1,11 +1,11 @@
 "use client";
 import useBasketStore from "@/store/store";
 import React, { useEffect } from "react";
-import { Product, NewArrivals } from "../../sanity.types";
+import { Product } from "../../sanity.types";
 import { MinusIcon, PlusIcon } from "lucide-react";
 
 interface AddToCartButtonProps {
-  product: Product | NewArrivals;
+  product: Product;
   disable?: boolean;
 }
 const AddCartButton = ({ product, disable }: AddToCartButtonProps) => {
@@ -14,13 +14,14 @@ const AddCartButton = ({ product, disable }: AddToCartButtonProps) => {
   const stock = product.stock ?? 0;
   const handleAddToCart = () => {
     if (cartCount < stock) {
-      addItem(product as Product);
+      addItem(product);
     }
   };
 
   const [isClient, setIsClient] = React.useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional mount guard: render only on the client to avoid hydration mismatch with persisted cart/sessionStorage
     setIsClient(true);
   }, []);
 

@@ -1,0 +1,33 @@
+{
+  "name": "annas-secrets-studio-agent",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Standalone Sanity Studio v6 for the Content Agent. Hosted by Sanity; shares ../schemaTypes with the embedded Studio.",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy:studio": "sanity deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/vision": "^6.28.2",
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9",
+    "sanity": "^6.28.2",
+    "styled-components": "^6.7.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "typescript": "^5.9.3"
+  }
+}

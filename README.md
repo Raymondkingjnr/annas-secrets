@@ -2,17 +2,15 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+This project uses [pnpm](https://pnpm.io). Enable it once with Corepack (ships with Node 18+), then install and start the dev server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+corepack enable
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
+
+Don't use `npm install` or `yarn` here: `pnpm-lock.yaml` is the only lockfile.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 

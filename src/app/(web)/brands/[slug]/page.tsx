@@ -12,7 +12,7 @@ import Link from "next/link";
 import { imageUrl } from "@/lib/image-url";
 import PaginatedProductList from "@/components/paginated-product-list";
 
-async function SingleBrand({ params }: { params: { slug: string } }) {
+async function SingleBrand({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
   if (!slug) notFound();
@@ -25,7 +25,7 @@ async function SingleBrand({ params }: { params: { slug: string } }) {
   if (!brand) notFound();
 
   return (
-    <div className="md:mt-[6rem] mt-[9rem]">
+    <div className="mx-auto w-full max-w-[1440px] px-4 md:px-6 mt-7">
       <div className="  mb-5 max-w-[1550px] mx-auto">
         <Breadcrumb className="  pl-4">
           <BreadcrumbList>
@@ -57,7 +57,7 @@ async function SingleBrand({ params }: { params: { slug: string } }) {
       </div>
 
       <div
-        className="w-full h-[430px] mb-10 border bg-white rounded bg-contain bg-no-repeat bg-center px-5 flex items-center justify-center"
+        className="  mb-10 border  rounded-xl bg-contain bg-no-repeat bg-center px-5 py-28 flex items-center justify-center"
         style={{
           backgroundImage:
             brand.image ?

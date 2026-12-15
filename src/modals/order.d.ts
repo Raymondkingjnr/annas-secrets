@@ -30,6 +30,7 @@ interface IProduct {
   image: Image;
   name: string;
   price: number;
+  discountPrice?: number | null;
   slug: Slug;
   stock: number | null;
   topSales: boolean;
@@ -37,7 +38,8 @@ interface IProduct {
 
 interface ProductItem {
   _key: string;
-  product: IProduct;
+  /** null when the product was deleted after the order was placed. */
+  product: IProduct | null;
   quantity: number;
 }
 
@@ -57,4 +59,7 @@ interface IOrderHistory {
   products: ProductItem[];
   status: string;
   totalPrice: number;
+  /** Included in totalPrice. 0 for self pickup. */
+  deliveryFee?: number | null;
+  deliveryMethod?: "doorstep" | "pickup" | null;
 }

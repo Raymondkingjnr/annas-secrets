@@ -59,7 +59,37 @@ export default defineType({
       title: "Price",
       name: "price",
       type: "number",
+      description: "Regular/original price in Nigerian naira.",
       validation: (Rule) => Rule.required().error("Required"),
+    }),
+    defineField({
+      title: "Discount price",
+      name: "discountPrice",
+      type: "number",
+      description:
+        "Optional sale price in Nigerian naira. Must be lower than the regular price.",
+      validation: (Rule) =>
+        Rule.min(0).custom((discountPrice, context) => {
+          if (discountPrice === undefined || discountPrice === null) {
+            return true;
+          }
+          const regularPrice = (
+            context.document as { price?: number } | undefined
+          )?.price;
+          return (
+              typeof regularPrice === "number" && discountPrice < regularPrice
+            ) ?
+              true
+            : "Discount price must be lower than the regular price.";
+        }),
+    }),
+    defineField({
+      title: "Size",
+      name: "size",
+      type: "string",
+      description:
+        "Pack size shown on the product card next to the favourite button, e.g. 200ml, 50g, 30 capsules.",
+      validation: (Rule) => Rule.max(20).warning("Keep it short, e.g. 200ml"),
     }),
     defineField({
       title: "Stock",

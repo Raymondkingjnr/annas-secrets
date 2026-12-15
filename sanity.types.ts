@@ -13,6 +13,67 @@
  */
 
 // Source: schema.json
+export type Banner = {
+  _id: string;
+  _type: "banner";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  image?: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  title?: string;
+  description?: string;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type StoreSettings = {
+  _id: string;
+  _type: "storeSettings";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  doorstepDeliveryFee?: number;
+};
+
+export type BankAccount = {
+  _id: string;
+  _type: "bankAccount";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  accountName?: string;
+  bankName?: string;
+  accountNumber?: string;
+  isActive?: boolean;
+  sortOrder?: number;
+};
+
 export type Review = {
   _id: string;
   _type: "review";
@@ -57,6 +118,8 @@ export type Order = {
   customerName?: string;
   phone?: string;
   address?: string;
+  deliveryFee?: number;
+  deliveryMethod?: "doorstep" | "pickup";
 };
 
 export type Product = {
@@ -84,6 +147,7 @@ export type Product = {
   };
   description?: string;
   price?: number;
+  size?: string;
   stock?: number;
   categories?: Array<{
     _ref: string;
@@ -120,6 +184,12 @@ export type Brands = {
     crop?: SanityImageCrop;
     _type: "image";
   };
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type Category = {
@@ -170,20 +240,15 @@ export type SanityImageDimensions = {
   aspectRatio?: number;
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+export type SanityImageMetadata = {
+  _type: "sanity.imageMetadata";
+  location?: Geopoint;
+  dimensions?: SanityImageDimensions;
+  palette?: SanityImagePalette;
+  lqip?: string;
+  blurHash?: string;
+  hasAlpha?: boolean;
+  isOpaque?: boolean;
 };
 
 export type SanityFileAsset = {
@@ -206,6 +271,13 @@ export type SanityFileAsset = {
   path?: string;
   url?: string;
   source?: SanityAssetSourceData;
+};
+
+export type SanityAssetSourceData = {
+  _type: "sanity.assetSourceData";
+  name?: string;
+  id?: string;
+  url?: string;
 };
 
 export type SanityImageAsset = {
@@ -231,17 +303,6 @@ export type SanityImageAsset = {
   source?: SanityAssetSourceData;
 };
 
-export type SanityImageMetadata = {
-  _type: "sanity.imageMetadata";
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
-};
-
 export type Geopoint = {
   _type: "geopoint";
   lat?: number;
@@ -249,48 +310,36 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
-export type SanityAssetSourceData = {
-  _type: "sanity.assetSourceData";
-  name?: string;
-  id?: string;
-  url?: string;
-};
-
 export type AllSanitySchemaTypes =
+  | Banner
+  | SanityImageCrop
+  | SanityImageHotspot
+  | StoreSettings
+  | BankAccount
   | Review
   | Order
   | Product
   | Brands
+  | Slug
   | Category
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
-  | SanityImageHotspot
-  | SanityImageCrop
-  | SanityFileAsset
-  | SanityImageAsset
   | SanityImageMetadata
-  | Geopoint
-  | Slug
-  | SanityAssetSourceData;
-
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
 export declare const internalGroqTypeReferenceTo: unique symbol;
-
-type ArrayOf<T> = Array<
-  T & {
-    _key: string;
-  }
->;
-
-// Source: src/lib/sanityQueries.ts
+// Source: ./src/lib/sanityQueries.ts
+// Variable: PriceBoundsQuery
+// Query: {  "min": math::min(*[_type == "product" && defined(price)].price),  "max": math::max(*[_type == "product" && defined(price)].price)}
+export type PriceBoundsQueryResult = {
+  min: number;
+  max: number;
+};
 // Variable: TopSales
-// Query: *[_type == "product" && topSales == true]{  _id,    slug,    name,    image{      asset -> {        url      }    },    categories[]->{      _id,      slug,      name,    },    price,    stock,}
+// Query: *[_type == "product" && topSales == true]{  _id,    slug,    name,    image{      asset -> {        url      }    },    categories[]->{      _id,      slug,      name,    },    price,    stock,    size,    "brandName": brand->name,    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),}
 export type TopSalesResult = Array<{
   _id: string;
   slug: Slug | null;
@@ -307,11 +356,13 @@ export type TopSalesResult = Array<{
   }> | null;
   price: number | null;
   stock: number | null;
+  size: string | null;
+  brandName: string | null;
+  rating: number | null;
+  reviewCount: number;
 }>;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getNewArrivalquery
-// Query: *[_type == "product" && newArrival == true]{  _id,    slug,    name,    image{      asset -> {        url      }    },    categories[]->{      _id,      slug,      name,    },    price,    stock,}
+// Query: *[_type == "product" && newArrival == true]{  _id,    slug,    name,    image{      asset -> {        url      }    },    categories[]->{      _id,      slug,      name,    },    price,    stock,    size,    "brandName": brand->name,    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),}
 export type GetNewArrivalqueryResult = Array<{
   _id: string;
   slug: Slug | null;
@@ -328,11 +379,13 @@ export type GetNewArrivalqueryResult = Array<{
   }> | null;
   price: number | null;
   stock: number | null;
+  size: string | null;
+  brandName: string | null;
+  rating: number | null;
+  reviewCount: number;
 }>;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getFeaturedProductQuery
-// Query: *[_type == "product" && featuredProduct == true]{  _id,    slug,    name,    image{      asset -> {        url      }    },    categories[]->{      _id,      slug,      name,    },    price,    stock,}
+// Query: *[_type == "product" && featuredProduct == true]{  _id,    slug,    name,    image{      asset -> {        url      }    },    categories[]->{      _id,      slug,      name,    },    price,    stock,    size,    "brandName": brand->name,    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),}
 export type GetFeaturedProductQueryResult = Array<{
   _id: string;
   slug: Slug | null;
@@ -349,19 +402,20 @@ export type GetFeaturedProductQueryResult = Array<{
   }> | null;
   price: number | null;
   stock: number | null;
+  size: string | null;
+  brandName: string | null;
+  rating: number | null;
+  reviewCount: number;
 }>;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: TotalProductQuery
 // Query: count(*[_type == "product"])
 export type TotalProductQueryResult = number;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getCategory
-// Query: *[_type == "category" ]{  _id,    name,      slug{        current      },          image{      asset -> {        url      }    },  }
+// Query: *[_type == "category" ]{  _id,    name,    "productCount": count(*[_type == "product" && ^._id in categories[]._ref]),      slug{        current      },          image{      asset -> {        url      }    },  }
 export type GetCategoryResult = Array<{
   _id: string;
   name: string | null;
+  productCount: number;
   slug: {
     current: string | null;
   } | null;
@@ -371,13 +425,12 @@ export type GetCategoryResult = Array<{
     } | null;
   } | null;
 }>;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getBrandsQuery
-// Query: *[_type == "brands" ]{  _id,    name,      slug{        current      },          image{      asset -> {        url      }    },  }
+// Query: *[_type == "brands" ]{  _id,    name,    "productCount": count(*[_type == "product" && brand._ref == ^._id]),      slug{        current      },          image{      asset -> {        url      }    },  }
 export type GetBrandsQueryResult = Array<{
   _id: string;
   name: string | null;
+  productCount: number;
   slug: {
     current: string | null;
   } | null;
@@ -387,8 +440,6 @@ export type GetBrandsQueryResult = Array<{
     } | null;
   } | null;
 }>;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getCategoryBySlug
 // Query: *[_type == "category" && slug.current == $slug] | order(name asc)[0]
 export type GetCategoryBySlugResult = {
@@ -412,8 +463,6 @@ export type GetCategoryBySlugResult = {
     _type: "image";
   };
 } | null;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getBrandsBySlug
 // Query: *[_type == "brands" && slug.current == $slug] | order(name asc)[0]
 export type GetBrandsBySlugResult = {
@@ -437,8 +486,6 @@ export type GetBrandsBySlugResult = {
     _type: "image";
   };
 } | null;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getClientOrdersQuery
 // Query: *[_type == "order" && clerkUserId == $userId] | order(OrderDate desc) {    ...,    products[]{     ...,     product->    }   }
 export type GetClientOrdersQueryResult = Array<{
@@ -473,6 +520,7 @@ export type GetClientOrdersQueryResult = Array<{
       };
       description?: string;
       price?: number;
+      size?: string;
       stock?: number;
       categories?: Array<{
         _ref: string;
@@ -500,9 +548,9 @@ export type GetClientOrdersQueryResult = Array<{
   customerName?: string;
   phone?: string;
   address?: string;
+  deliveryFee?: number;
+  deliveryMethod?: "doorstep" | "pickup";
 }>;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getProductsByCategorySlug
 // Query: *[    _type == "product" &&    $slug in categories[]->slug.current  ] | order(_createdAt desc)
 export type GetProductsByCategorySlugResult = Array<{
@@ -530,6 +578,7 @@ export type GetProductsByCategorySlugResult = Array<{
   };
   description?: string;
   price?: number;
+  size?: string;
   stock?: number;
   categories?: Array<{
     _ref: string;
@@ -545,10 +594,8 @@ export type GetProductsByCategorySlugResult = Array<{
     [internalGroqTypeReferenceTo]?: "brands";
   };
 }>;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getProductsByBrandSlug
-// Query: *[    _type == "product" &&    $slug in brands[]->slug.current  ] | order(_createdAt desc)
+// Query: *[    _type == "product" &&    brand->slug.current == $slug  ] | order(_createdAt desc)
 export type GetProductsByBrandSlugResult = Array<{
   _id: string;
   _type: "product";
@@ -574,6 +621,7 @@ export type GetProductsByBrandSlugResult = Array<{
   };
   description?: string;
   price?: number;
+  size?: string;
   stock?: number;
   categories?: Array<{
     _ref: string;
@@ -589,8 +637,44 @@ export type GetProductsByBrandSlugResult = Array<{
     [internalGroqTypeReferenceTo]?: "brands";
   };
 }>;
-
-// Source: src/lib/sanityQueries.ts
+// Variable: searchProductByName
+// Query: *[_type == "product" && (    lower(name) match $pattern ||    lower(brand->name) match $pattern ||    lower(categories[]->name) match $pattern ||    lower(description) match $pattern  )] {    _id,    _createdAt,    _updatedAt,    _type,    name,    description,    price,    stock,    topSales,    slug,    image,    size,    "brandName": brand->name,    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),    brand->{      _id,      name    },    categories[]->{      _id,      name    }  } | order(name asc)[0...50]
+export type SearchProductByNameResult = Array<{
+  _id: string;
+  _createdAt: string;
+  _updatedAt: string;
+  _type: "product";
+  name: string | null;
+  description: string | null;
+  price: number | null;
+  stock: number | null;
+  topSales: boolean | null;
+  slug: Slug | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  size: string | null;
+  brandName: string | null;
+  rating: number | null;
+  reviewCount: number;
+  brand: {
+    _id: string;
+    name: string | null;
+  } | null;
+  categories: Array<{
+    _id: string;
+    name: string | null;
+  }> | null;
+}>;
 // Variable: getProductWithReviewsQuery
 // Query: *[_type == "product" && slug.current == $slug][0]{    name,    image,    "reviews": *[      _type == "review" &&      product._ref == ^._id    ] | order(createdAt desc) {      _id,      rating,      comment,      userName,      createdAt    }  }
 export type GetProductWithReviewsQueryResult = {
@@ -615,8 +699,6 @@ export type GetProductWithReviewsQueryResult = {
     createdAt: string | null;
   }>;
 } | null;
-
-// Source: src/lib/sanityQueries.ts
 // Variable: getReviewsWithProductQuery
 // Query: *[_type == "review"]  | order(createdAt desc) {    _id,    rating,    comment,    userName,    createdAt,    product->{      _id,      name,      slug,      price,      image    }  }
 export type GetReviewsWithProductQueryResult = Array<{
@@ -644,23 +726,568 @@ export type GetReviewsWithProductQueryResult = Array<{
     } | null;
   } | null;
 }>;
+// Variable: getProductDetailQuery
+// Query: *[_type == "product" && slug.current == $slug][0]{    _id,    _type,    name,    slug,    image,    description,    price,    stock,    size,    "brand": brand->{ name, "slug": slug.current },    "categories": categories[]->{ _id, name, "slug": slug.current },    "categoryRefs": categories[]._ref,    "reviews": *[_type == "review" && product._ref == ^._id] | order(createdAt desc){      _id,      rating,      comment,      userName,      createdAt    }  }
+export type GetProductDetailQueryResult = {
+  _id: string;
+  _type: "product";
+  name: string | null;
+  slug: Slug | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  description: string | null;
+  price: number | null;
+  stock: number | null;
+  size: string | null;
+  brand: {
+    name: string | null;
+    slug: string | null;
+  } | null;
+  categories: Array<{
+    _id: string;
+    name: string | null;
+    slug: string | null;
+  }> | null;
+  categoryRefs: Array<string> | null;
+  reviews: Array<{
+    _id: string;
+    rating: number | null;
+    comment: string | null;
+    userName: string | null;
+    createdAt: string | null;
+  }>;
+} | null;
+// Variable: getSimilarProductsQuery
+// Query: *[_type == "product"    && _id != $currentProductId    && count(categories[@._ref in $categoryRefs]) > 0  ] | order(_createdAt desc)[0...5]{    ...,    "brandName": brand->name,    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),    "reviewCount": count(*[_type == "review" && product._ref == ^._id])  }
+export type GetSimilarProductsQueryResult = Array<{
+  _id: string;
+  _type: "product";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  slug?: Slug;
+  topSales?: boolean;
+  featuredProduct?: boolean;
+  newArrival?: boolean;
+  image?: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  description?: string;
+  price?: number;
+  size?: string;
+  stock?: number;
+  categories?: Array<{
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    _key: string;
+    [internalGroqTypeReferenceTo]?: "category";
+  }>;
+  brand?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "brands";
+  };
+  brandName: string | null;
+  rating: number | null;
+  reviewCount: number;
+}>;
+// Variable: getBankAccountsQuery
+// Query: *[_type == "bankAccount" && isActive != false] | order(sortOrder asc, _createdAt asc){    _id,    accountName,    bankName,    accountNumber  }
+export type GetBankAccountsQueryResult = Array<{
+  _id: string;
+  accountName: string | null;
+  bankName: string | null;
+  accountNumber: string | null;
+}>;
+// Variable: getStoreSettingsQuery
+// Query: *[_id == "storeSettings"][0]{ doorstepDeliveryFee }
+export type GetStoreSettingsQueryResult =
+  | {
+      doorstepDeliveryFee: null;
+    }
+  | {
+      doorstepDeliveryFee: number | null;
+    }
+  | null;
+// Variable: getAllOrdersQuery
+// Query: *[_type == "order"] | order(coalesce(OrderDate, _createdAt) desc) {    _id,    _rev,    _createdAt,    orderNumber,    OrderDate,    status,    totalPrice,    deliveryFee,    deliveryMethod,    customerName,    email,    phone,    address,    clerkUserId,    products[]{      _key,      quantity,      product->{        _id,        name,        slug,        price,        image      }    }  }
+export type GetAllOrdersQueryResult = Array<{
+  _id: string;
+  _rev: string;
+  _createdAt: string;
+  orderNumber: string | null;
+  OrderDate: string | null;
+  status: "cancelled" | "delivered" | "Paid" | "pending" | null;
+  totalPrice: number | null;
+  deliveryFee: number | null;
+  deliveryMethod: "doorstep" | "pickup" | null;
+  customerName: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  clerkUserId: string | null;
+  products: Array<{
+    _key: string;
+    quantity: number | null;
+    product: {
+      _id: string;
+      name: string | null;
+      slug: Slug | null;
+      price: number | null;
+      image: {
+        asset?: {
+          _ref: string;
+          _type: "reference";
+          _weak?: boolean;
+          [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+        };
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+  }> | null;
+}>;
+// Variable: getAdminProductsQuery
+// Query: *[_type == "product"] | order(_createdAt desc) {  _id,  name,  "slug": slug.current,  price,  stock,  size,  description,  topSales,  featuredProduct,  newArrival,  image,  "brand": brand->{ _id, name },  "categories": categories[]->{ _id, name }}
+export type GetAdminProductsQueryResult = Array<{
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  price: number | null;
+  stock: number | null;
+  size: string | null;
+  description: string | null;
+  topSales: boolean | null;
+  featuredProduct: boolean | null;
+  newArrival: boolean | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  brand: {
+    _id: string;
+    name: string | null;
+  } | null;
+  categories: Array<{
+    _id: string;
+    name: string | null;
+  }> | null;
+}>;
+// Variable: getAdminProductByIdQuery
+// Query: *[_type == "product" && _id == $id][0] {  _id,  name,  "slug": slug.current,  price,  stock,  size,  description,  topSales,  featuredProduct,  newArrival,  image,  "brand": brand->{ _id, name },  "categories": categories[]->{ _id, name }}
+export type GetAdminProductByIdQueryResult = {
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  price: number | null;
+  stock: number | null;
+  size: string | null;
+  description: string | null;
+  topSales: boolean | null;
+  featuredProduct: boolean | null;
+  newArrival: boolean | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  brand: {
+    _id: string;
+    name: string | null;
+  } | null;
+  categories: Array<{
+    _id: string;
+    name: string | null;
+  }> | null;
+} | null;
+// Variable: getAdminCategoriesQuery
+// Query: *[_type == "category"] | order(name asc) {  _id,  name,  "slug": slug.current,  image,  "productCount": count(*[_type == "product" && ^._id in categories[]._ref])}
+export type GetAdminCategoriesQueryResult = Array<{
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  productCount: number;
+}>;
+// Variable: getAdminCategoryByIdQuery
+// Query: *[_type == "category" && _id == $id][0] {  _id,  name,  "slug": slug.current,  image,  "productCount": count(*[_type == "product" && ^._id in categories[]._ref])}
+export type GetAdminCategoryByIdQueryResult = {
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  productCount: number;
+} | null;
+// Variable: getAdminBrandsQuery
+// Query: *[_type == "brands"] | order(name asc) {  _id,  name,  "slug": slug.current,  image,  "productCount": count(*[_type == "product" && brand._ref == ^._id])}
+export type GetAdminBrandsQueryResult = Array<{
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  productCount: number;
+}>;
+// Variable: getAdminBrandByIdQuery
+// Query: *[_type == "brands" && _id == $id][0] {  _id,  name,  "slug": slug.current,  image,  "productCount": count(*[_type == "product" && brand._ref == ^._id])}
+export type GetAdminBrandByIdQueryResult = {
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  productCount: number;
+} | null;
+// Variable: getAdminBankAccountsQuery
+// Query: *[_type == "bankAccount"] | order(sortOrder asc, _createdAt asc) {    _id,    accountName,    bankName,    accountNumber,    isActive,    sortOrder  }
+export type GetAdminBankAccountsQueryResult = Array<{
+  _id: string;
+  accountName: string | null;
+  bankName: string | null;
+  accountNumber: string | null;
+  isActive: boolean | null;
+  sortOrder: number | null;
+}>;
+// Variable: getAdminReviewsQuery
+// Query: *[_type == "review"] | order(createdAt desc) {    _id,    rating,    comment,    userName,    userId,    createdAt,    "product": product->{      _id,      name,      "slug": slug.current,      image    }  }
+export type GetAdminReviewsQueryResult = Array<{
+  _id: string;
+  rating: number | null;
+  comment: string | null;
+  userName: string | null;
+  userId: string | null;
+  createdAt: string | null;
+  product: {
+    _id: string;
+    name: string | null;
+    slug: string | null;
+    image: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+}>;
+// Variable: getAgentDraftsQuery
+// Query: *[_id in path("drafts.**") && _type in $types]    | order(_updatedAt desc)[0...100] {      "id": string::split(_id, "drafts.")[1],      "type": _type,      "title": coalesce(name, "Untitled"),      "updatedAt": _updatedAt,      "isNew": count(*[_id == string::split(^._id, "drafts.")[1]]) == 0    }
+export type GetAgentDraftsQueryResult = Array<
+  | {
+      id: string | null;
+      type: "brands";
+      title: string | "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "category";
+      title: string | "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "product";
+      title: string | "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "bankAccount";
+      title: "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "banner";
+      title: "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "order";
+      title: "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "review";
+      title: "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "sanity.fileAsset";
+      title: "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "sanity.imageAsset";
+      title: "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+  | {
+      id: string | null;
+      type: "storeSettings";
+      title: "Untitled";
+      updatedAt: string;
+      isNew: boolean;
+    }
+>;
+// Variable: getAgentDraftsByIdsQuery
+// Query: *[_id in $draftIds && _type in $types] {    _id,    _rev,    _type,    name,    "slug": slug.current,    price,    stock,    "imageRef": image.asset._ref,    "categoryCount": count(categories),    "brandRef": brand._ref  }
+export type GetAgentDraftsByIdsQueryResult = Array<
+  | {
+      _id: string;
+      _rev: string;
+      _type: "bankAccount";
+      name: null;
+      slug: null;
+      price: null;
+      stock: null;
+      imageRef: null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "banner";
+      name: null;
+      slug: null;
+      price: null;
+      stock: null;
+      imageRef: string | null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "brands";
+      name: string | null;
+      slug: string | null;
+      price: null;
+      stock: null;
+      imageRef: string | null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "category";
+      name: string | null;
+      slug: string | null;
+      price: null;
+      stock: null;
+      imageRef: string | null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "order";
+      name: null;
+      slug: null;
+      price: null;
+      stock: null;
+      imageRef: null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "product";
+      name: string | null;
+      slug: string | null;
+      price: number | null;
+      stock: number | null;
+      imageRef: string | null;
+      categoryCount: number | null;
+      brandRef: string | null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "review";
+      name: null;
+      slug: null;
+      price: null;
+      stock: null;
+      imageRef: null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "sanity.fileAsset";
+      name: null;
+      slug: null;
+      price: null;
+      stock: null;
+      imageRef: null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "sanity.imageAsset";
+      name: null;
+      slug: null;
+      price: null;
+      stock: null;
+      imageRef: null;
+      categoryCount: null;
+      brandRef: null;
+    }
+  | {
+      _id: string;
+      _rev: string;
+      _type: "storeSettings";
+      name: null;
+      slug: null;
+      price: null;
+      stock: null;
+      imageRef: null;
+      categoryCount: null;
+      brandRef: null;
+    }
+>;
 
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '*[_type == "product" && topSales == true]{\n  _id,\n    slug,\n    name,\n    image{\n      asset -> {\n        url\n      }\n    },\n    categories[]->{\n      _id,\n      slug,\n      name,\n    },\n    price,\n    stock,\n}\n': TopSalesResult;
-    '*[_type == "product" && newArrival == true]{\n  _id,\n    slug,\n    name,\n    image{\n      asset -> {\n        url\n      }\n    },\n    categories[]->{\n      _id,\n      slug,\n      name,\n    },\n    price,\n    stock,\n}\n': GetNewArrivalqueryResult;
-    '*[_type == "product" && featuredProduct == true]{\n  _id,\n    slug,\n    name,\n    image{\n      asset -> {\n        url\n      }\n    },\n    categories[]->{\n      _id,\n      slug,\n      name,\n    },\n    price,\n    stock,\n}\n': GetFeaturedProductQueryResult;
+    '{\n  "min": math::min(*[_type == "product" && defined(price)].price),\n  "max": math::max(*[_type == "product" && defined(price)].price)\n}': PriceBoundsQueryResult;
+    '*[_type == "product" && topSales == true]{\n  _id,\n    slug,\n    name,\n    image{\n      asset -> {\n        url\n      }\n    },\n    categories[]->{\n      _id,\n      slug,\n      name,\n    },\n    price,\n    stock,\n    size,\n    "brandName": brand->name,\n    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),\n    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),\n}\n': TopSalesResult;
+    '*[_type == "product" && newArrival == true]{\n  _id,\n    slug,\n    name,\n    image{\n      asset -> {\n        url\n      }\n    },\n    categories[]->{\n      _id,\n      slug,\n      name,\n    },\n    price,\n    stock,\n    size,\n    "brandName": brand->name,\n    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),\n    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),\n}\n': GetNewArrivalqueryResult;
+    '*[_type == "product" && featuredProduct == true]{\n  _id,\n    slug,\n    name,\n    image{\n      asset -> {\n        url\n      }\n    },\n    categories[]->{\n      _id,\n      slug,\n      name,\n    },\n    price,\n    stock,\n    size,\n    "brandName": brand->name,\n    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),\n    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),\n}\n': GetFeaturedProductQueryResult;
     '\n  count(*[_type == "product"])\n': TotalProductQueryResult;
-    '*[_type == "category" ]{\n  _id,\n    name,\n      slug{\n        current\n      },\n          image{\n      asset -> {\n        url\n      }\n    },\n  }': GetCategoryResult;
-    '*[_type == "brands" ]{\n  _id,\n    name,\n      slug{\n        current\n      },\n          image{\n      asset -> {\n        url\n      }\n    },\n  }': GetBrandsQueryResult;
+    '*[_type == "category" ]{\n  _id,\n    name,\n    "productCount": count(*[_type == "product" && ^._id in categories[]._ref]),\n      slug{\n        current\n      },\n          image{\n      asset -> {\n        url\n      }\n    },\n  }': GetCategoryResult;
+    '*[_type == "brands" ]{\n  _id,\n    name,\n    "productCount": count(*[_type == "product" && brand._ref == ^._id]),\n      slug{\n        current\n      },\n          image{\n      asset -> {\n        url\n      }\n    },\n  }': GetBrandsQueryResult;
     '\n   *[_type == "category" && slug.current == $slug] | order(name asc)[0] \n  ': GetCategoryBySlugResult;
     '\n   *[_type == "brands" && slug.current == $slug] | order(name asc)[0] \n  ': GetBrandsBySlugResult;
     '\n   *[_type == "order" && clerkUserId == $userId] | order(OrderDate desc) {\n    ...,\n    products[]{\n     ...,\n     product->\n    }\n   }\n  ': GetClientOrdersQueryResult;
     '\n  *[\n    _type == "product" &&\n    $slug in categories[]->slug.current\n  ] | order(_createdAt desc)\n': GetProductsByCategorySlugResult;
-    '\n  *[\n    _type == "product" &&\n    $slug in brands[]->slug.current\n  ] | order(_createdAt desc)\n': GetProductsByBrandSlugResult;
+    '\n  *[\n    _type == "product" &&\n    brand->slug.current == $slug\n  ] | order(_createdAt desc)\n': GetProductsByBrandSlugResult;
+    '*[_type == "product" && (\n    lower(name) match $pattern ||\n    lower(brand->name) match $pattern ||\n    lower(categories[]->name) match $pattern ||\n    lower(description) match $pattern\n  )] {\n    _id,\n    _createdAt,\n    _updatedAt,\n    _type,\n    name,\n    description,\n    price,\n    stock,\n    topSales,\n    slug,\n    image,\n    size,\n    "brandName": brand->name,\n    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),\n    "reviewCount": count(*[_type == "review" && product._ref == ^._id]),\n    brand->{\n      _id,\n      name\n    },\n    categories[]->{\n      _id,\n      name\n    }\n  } | order(name asc)[0...50]': SearchProductByNameResult;
     '\n  *[_type == "product" && slug.current == $slug][0]{\n    name,\n    image,\n\n    "reviews": *[\n      _type == "review" &&\n      product._ref == ^._id\n    ] | order(createdAt desc) {\n      _id,\n      rating,\n      comment,\n      userName,\n      createdAt\n    }\n  }\n': GetProductWithReviewsQueryResult;
     '\n  *[_type == "review"]\n  | order(createdAt desc) {\n    _id,\n    rating,\n    comment,\n    userName,\n    createdAt,\n\n    product->{\n      _id,\n      name,\n      slug,\n      price,\n      image\n    }\n  }\n': GetReviewsWithProductQueryResult;
+    '\n  *[_type == "product" && slug.current == $slug][0]{\n    _id,\n    _type,\n    name,\n    slug,\n    image,\n    description,\n    price,\n    stock,\n    size,\n    "brand": brand->{ name, "slug": slug.current },\n    "categories": categories[]->{ _id, name, "slug": slug.current },\n    "categoryRefs": categories[]._ref,\n    "reviews": *[_type == "review" && product._ref == ^._id] | order(createdAt desc){\n      _id,\n      rating,\n      comment,\n      userName,\n      createdAt\n    }\n  }\n': GetProductDetailQueryResult;
+    '\n  *[_type == "product"\n    && _id != $currentProductId\n    && count(categories[@._ref in $categoryRefs]) > 0\n  ] | order(_createdAt desc)[0...5]{\n    ...,\n    "brandName": brand->name,\n    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),\n    "reviewCount": count(*[_type == "review" && product._ref == ^._id])\n  }\n': GetSimilarProductsQueryResult;
+    '\n  *[_type == "bankAccount" && isActive != false] | order(sortOrder asc, _createdAt asc){\n    _id,\n    accountName,\n    bankName,\n    accountNumber\n  }\n': GetBankAccountsQueryResult;
+    '\n  *[_id == "storeSettings"][0]{ doorstepDeliveryFee }\n': GetStoreSettingsQueryResult;
+    '\n  *[_type == "order"] | order(coalesce(OrderDate, _createdAt) desc) {\n    _id,\n    _rev,\n    _createdAt,\n    orderNumber,\n    OrderDate,\n    status,\n    totalPrice,\n    deliveryFee,\n    deliveryMethod,\n    customerName,\n    email,\n    phone,\n    address,\n    clerkUserId,\n    products[]{\n      _key,\n      quantity,\n      product->{\n        _id,\n        name,\n        slug,\n        price,\n        image\n      }\n    }\n  }\n': GetAllOrdersQueryResult;
+    '\n  *[_type == "product"] | order(_createdAt desc) {\n  _id,\n  name,\n  "slug": slug.current,\n  price,\n  stock,\n  size,\n  description,\n  topSales,\n  featuredProduct,\n  newArrival,\n  image,\n  "brand": brand->{ _id, name },\n  "categories": categories[]->{ _id, name }\n}\n': GetAdminProductsQueryResult;
+    '\n  *[_type == "product" && _id == $id][0] {\n  _id,\n  name,\n  "slug": slug.current,\n  price,\n  stock,\n  size,\n  description,\n  topSales,\n  featuredProduct,\n  newArrival,\n  image,\n  "brand": brand->{ _id, name },\n  "categories": categories[]->{ _id, name }\n}\n': GetAdminProductByIdQueryResult;
+    '\n  *[_type == "category"] | order(name asc) {\n  _id,\n  name,\n  "slug": slug.current,\n  image,\n  "productCount": count(*[_type == "product" && ^._id in categories[]._ref])\n}\n': GetAdminCategoriesQueryResult;
+    '\n  *[_type == "category" && _id == $id][0] {\n  _id,\n  name,\n  "slug": slug.current,\n  image,\n  "productCount": count(*[_type == "product" && ^._id in categories[]._ref])\n}\n': GetAdminCategoryByIdQueryResult;
+    '\n  *[_type == "brands"] | order(name asc) {\n  _id,\n  name,\n  "slug": slug.current,\n  image,\n  "productCount": count(*[_type == "product" && brand._ref == ^._id])\n}\n': GetAdminBrandsQueryResult;
+    '\n  *[_type == "brands" && _id == $id][0] {\n  _id,\n  name,\n  "slug": slug.current,\n  image,\n  "productCount": count(*[_type == "product" && brand._ref == ^._id])\n}\n': GetAdminBrandByIdQueryResult;
+    '\n  *[_type == "bankAccount"] | order(sortOrder asc, _createdAt asc) {\n    _id,\n    accountName,\n    bankName,\n    accountNumber,\n    isActive,\n    sortOrder\n  }\n': GetAdminBankAccountsQueryResult;
+    '\n  *[_type == "review"] | order(createdAt desc) {\n    _id,\n    rating,\n    comment,\n    userName,\n    userId,\n    createdAt,\n    "product": product->{\n      _id,\n      name,\n      "slug": slug.current,\n      image\n    }\n  }\n': GetAdminReviewsQueryResult;
+    '\n  *[_id in path("drafts.**") && _type in $types]\n    | order(_updatedAt desc)[0...100] {\n      "id": string::split(_id, "drafts.")[1],\n      "type": _type,\n      "title": coalesce(name, "Untitled"),\n      "updatedAt": _updatedAt,\n      "isNew": count(*[_id == string::split(^._id, "drafts.")[1]]) == 0\n    }\n': GetAgentDraftsQueryResult;
+    '\n  *[_id in $draftIds && _type in $types] {\n    _id,\n    _rev,\n    _type,\n    name,\n    "slug": slug.current,\n    price,\n    stock,\n    "imageRef": image.asset._ref,\n    "categoryCount": count(categories),\n    "brandRef": brand._ref\n  }\n': GetAgentDraftsByIdsQueryResult;
   }
 }

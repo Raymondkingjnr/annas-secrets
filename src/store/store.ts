@@ -1,17 +1,22 @@
 // import { product } from "@/modals/products";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { Product } from "../../sanity.types";
+import type { CardProduct } from "@/components/product-card";
+import { getEffectivePrice } from "@/lib/product-pricing";
 
 export interface BasketItem {
-  product: Product;
+  product: CardProduct;
   quantity: number;
 }
 
 interface BasketState {
   items: BasketItem[];
-  addItem: (product: Product) => void;
+  addItem: (product: CardProduct) => void;
   removeItem: (productId: string) => void;
+  /** Set an exact quantity; 0 or less removes the line. */
+  setQuantity: (productId: string, quantity: number) => void;
+  /** Remove a product from the cart entirely. */
+  removeLine: (productId: string) => void;
   clearBasket: () => void;
   getTotalPrice: () => number;
   getCartCount: (productId: string) => number;
@@ -25,14 +30,14 @@ const useBasketStore = create<BasketState>()(
       addItem: (product) =>
         set((state) => {
           const existingItem = state.items.find(
-            (item) => item.product._id === product._id
+            (item) => item.product._id === product._id,
           );
           if (existingItem) {
             return {
               items: state.items.map((item) =>
-                item.product._id === product._id
-                  ? { ...item, quantity: item.quantity + 1 }
-                  : item
+                item.product._id === product._id ?
+                  { ...item, quantity: item.quantity + 1 }
+                : item,
               ),
             };
           } else {
@@ -52,11 +57,26 @@ const useBasketStore = create<BasketState>()(
             return acc;
           }, [] as BasketItem[]),
         })),
+      setQuantity: (productId, quantity) =>
+        set((state) => ({
+          items:
+            quantity <= 0 ?
+              state.items.filter((item) => item.product._id !== productId)
+            : state.items.map((item) =>
+                item.product._id === productId ?
+                  { ...item, quantity: Math.floor(quantity) }
+                : item,
+              ),
+        })),
+      removeLine: (productId) =>
+        set((state) => ({
+          items: state.items.filter((item) => item.product._id !== productId),
+        })),
       clearBasket: () => set({ items: [] }),
       getTotalPrice: () =>
         get().items.reduce(
-          (acc, item) => acc + (item.product.price ?? 0) * item.quantity,
-          0
+          (acc, item) => acc + getEffectivePrice(item.product) * item.quantity,
+          0,
         ),
       getCartCount: (productId) => {
         const item = get().items.find((item) => item.product._id === productId);
@@ -64,8 +84,8 @@ const useBasketStore = create<BasketState>()(
       },
       getGroupedItems: () => get().items,
     }),
-    { name: "basket-storage" }
-  )
+    { name: "basket-storage" },
+  ),
 );
 
 export default useBasketStore;

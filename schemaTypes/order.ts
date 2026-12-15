@@ -105,6 +105,27 @@ export const orderType = defineType({
       title: "Customer Address",
       type: "string",
     }),
+    defineField({
+      name: "deliveryFee",
+      title: "Delivery fee",
+      type: "number",
+      description: "Included in Total Price. 0 for self pickup.",
+      initialValue: 0,
+    }),
+    defineField({
+      name: "deliveryMethod",
+      title: "Delivery method",
+      type: "string",
+      description: "Doorstep delivery takes 7–12 days.",
+      options: {
+        list: [
+          { title: "Doorstep delivery", value: "doorstep" },
+          { title: "Self pickup", value: "pickup" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "doorstep",
+    }),
   ],
   preview: {
     select: {

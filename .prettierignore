@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+next-env.d.ts
+sanity.types.ts
+schema.json
+public
+.harness
+.claude
+studio-agent/dist
+studio-agent/.sanity

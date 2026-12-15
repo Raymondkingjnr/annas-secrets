@@ -1,89 +1,82 @@
-import { mastercard, paystack, visacard } from "@/asset";
-import Image from "next/image";
-import Link from "next/link";
-import React from "react";
-
-const navLinks = [
-  { title: "Shop", href: "/products" },
-  { title: "Collections", href: "/service" },
-  { title: "About", href: "/about-us" },
-  { title: "Contact", href: "/about-us" },
-  { title: "Blog", href: "/about-us" },
-];
+import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { STORE } from "@/lib/store-info";
+import { containerClass } from "@/components/section-header";
+import NewsletterForm from "@/components/newsletter-form";
 
 const Footer = () => {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="bg-[#412a1c] text-white mt-10">
-      {/* Top Section */}
-      <div className="px-[1rem] md:px-[2rem] lg:px-[4rem] py-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-10 bg-ink-dark text-white">
+      <div
+        className={`${containerClass} grid gap-12 py-14 md:grid-cols-2 md:gap-16`}
+      >
         {/* Brand */}
-        <div>
-          <h3 className="text-xl font-semibold">Brand Name</h3>
-          <p className="text-xs text-gray-100 leading-5 mt-4 max-w-[220px]">
-            Premium fashion and lifestyle essentials crafted to bring elegance,
-            confidence, and comfort to everyday living.
+        <div className="max-w-[440px]">
+          <p className="text-2xl font-extrabold tracking-tight md:text-3xl">
+            {STORE.name}
           </p>
-          <p className="text-xs text-gray-100 mt-4">
-            Nnewi, Anambra State, Nigeria.
+          <p className="mt-4 text-[13px] leading-relaxed text-white/65">
+            Skincare that fixes real skin problems instead of hiding them.
+            Trusted products for clear, healthy, confident skin.
           </p>
-          <p className="text-xs text-gray-100 mt-2">Phone: 08060665069</p>
-        </div>
 
-        {/* Navigation */}
-        <div>
-          <h4 className="text-lg font-medium mb-4">Quick Links</h4>
-          <ul className="space-y-3 text-xs text-gray-100">
-            {navLinks.map((link) => (
-              <li key={link.title}>
-                <Link href={link.href} className="hover:text-white transition">
-                  {link.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Support */}
-        <div>
-          <h4 className="text-lg font-medium mb-4">Support</h4>
-          <ul className="space-y-3 text-xs text-gray-100">
-            <li>FAQs</li>
-            <li>Privacy Policy</li>
-            <li>Terms & Conditions</li>
-            <li>Returns & Refunds</li>
-            <li>Delivery Information</li>
+          <ul className="mt-6 space-y-3 text-[13px] text-white/80">
+            <li className="flex gap-3">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-brand-light"
+                aria-hidden
+              />
+              <span>{STORE.addressFull}</span>
+            </li>
+            <li>
+              <a
+                href={STORE.phone.href}
+                className="flex items-center gap-3 transition-colors hover:text-white"
+              >
+                <Phone
+                  className="h-4 w-4 shrink-0 text-brand-light"
+                  aria-hidden
+                />
+                {STORE.phone.label}
+              </a>
+            </li>
+            <li>
+              <a
+                href={STORE.whatsapp.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 transition-colors hover:text-white"
+              >
+                <MessageCircle
+                  className="h-4 w-4 shrink-0 text-brand-light"
+                  aria-hidden
+                />
+                WhatsApp: {STORE.whatsapp.label}
+              </a>
+            </li>
           </ul>
         </div>
 
         {/* Newsletter */}
-        <div>
-          <h4 className="text-lg font-medium mb-4">
-            Sign up for news & offers
-          </h4>
-          <input
-            placeholder="Enter your email address"
-            className="h-[42px] w-full text-xs px-3 rounded-md text-black outline-none"
-          />
-
-          <div className="flex items-center gap-3 mt-5">
-            {[paystack, mastercard, visacard].map((card, idx) => (
-              <Image
-                key={idx}
-                src={card}
-                alt="payment method"
-                width={45}
-                height={30}
-                className="bg-white rounded-md object-contain p-1"
-              />
-            ))}
+        <div className="md:justify-self-end md:max-w-[460px] md:w-full">
+          <h2 className="text-lg font-bold md:text-xl">Join our newsletter</h2>
+          <p className="mt-2 text-[13px] leading-relaxed text-white/65">
+            Skincare tips, new arrivals and members-only offers. No spam,
+            unsubscribe any time.
+          </p>
+          <div className="mt-5">
+            <NewsletterForm />
           </div>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-[#444] py-4 px-[1rem] md:px-[2rem] lg:px-[4rem] flex flex-col md:flex-row items-center justify-between text-xs text-[#757575]">
-        <p>© {new Date().getFullYear()} Brand Name. All rights reserved.</p>
-        <p className="mt-2 md:mt-0">Designed & built with care.</p>
+      <div className="border-t border-white/10">
+        <p
+          className={`${containerClass} py-5 text-center text-[12px] text-white/45 md:text-left`}
+        >
+          © {year} {STORE.name}. All rights reserved.
+        </p>
       </div>
     </footer>
   );

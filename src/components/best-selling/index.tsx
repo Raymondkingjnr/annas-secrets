@@ -1,88 +1,34 @@
 "use client";
-import React from "react";
-import ProductCard from "../product-card";
-import { motion } from "framer-motion";
-import { getFeaturedProduct } from "@/lib/api";
+
 import useSWR from "swr";
-import { ProductCardSkeleton } from "../skeleton-comp";
-import Link from "next/link";
+import { getFeaturedProduct } from "@/lib/api";
+import ProductCard, { CardProduct } from "../product-card";
+import SectionHeader, {
+  cardGridClass,
+  containerClass,
+} from "../section-header";
+import { CardGridSkeleton } from "../skeleton-comp";
 
 const BestSelling = () => {
-  const fetchProducts = async () => {
-    const products = await getFeaturedProduct();
-
-    return products;
-  };
-
   const { data: featuredProducts, isLoading } = useSWR(
-    `get/allPost`,
-    fetchProducts,
+    "get/featured-products",
+    getFeaturedProduct,
   );
 
-  const textVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, staggerChildren: 0.2 },
-    },
-  };
-
-  const ProductSkeletonGrid = ({ count = 4 }: { count?: number }) => {
-    return (
-      <div className=" gridFit gap-3 my-[4rem]">
-        {Array.from({ length: count }).map((_, i) => (
-          <ProductCardSkeleton key={i} />
-        ))}
-      </div>
-    );
-  };
   return (
-    <div className=" px-5 md:px-[2rem]   lg:px-[4rem] mb-[8rem] max-w-[1800px] mx-auto ">
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.5 }}
-        variants={textVariants}
-        className=" flex  justify-between md:px-[2rem] px-1 pb-4 items-center"
-      >
-        <h2 className="text-lg  md:text-2xl font-bold text-center text-[#251d14]">
-          Featured Products
-        </h2>
-        <Link
-          href="/products"
-          className=" text-base text-[#b5844d]   underline font-semibold"
-        >
-          See All
-        </Link>
-      </motion.div>
-      {isLoading && <ProductSkeletonGrid count={4} />}
+    <section className={`${containerClass} pt-9`}>
+      <SectionHeader title="Featured Products" href="/products" />
 
-      <motion.div
-        className=" gridFit  "
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        variants={itemVariants}
-      >
-        {featuredProducts && featuredProducts.length > 0 ?
-          featuredProducts?.slice(0, 8).map((item) => (
-            <motion.main
-              key={item._id}
-              className="relative"
-              variants={itemVariants}
-            >
-              <ProductCard key={item._id} product={item} />
-            </motion.main>
-          ))
-        : <p>No Featured Products.</p>}
-      </motion.div>
-    </div>
+      {isLoading ?
+        <CardGridSkeleton count={5} />
+      : featuredProducts && featuredProducts.length > 0 ?
+        <div className={cardGridClass}>
+          {(featuredProducts as CardProduct[]).slice(0, 10).map((item) => (
+            <ProductCard key={item._id} product={item} />
+          ))}
+        </div>
+      : <p className="text-sm text-ink-light">No featured products yet.</p>}
+    </section>
   );
 };
 

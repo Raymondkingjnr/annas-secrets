@@ -43,6 +43,18 @@ export default defineType({
     }),
 
     defineField({
+      name: "images",
+      title: "Photos",
+      type: "array",
+      description:
+        "Photos the customer attached to their review (up to 4). Remove any that aren't suitable.",
+      of: [{ type: "image", options: { hotspot: true } }],
+      options: { layout: "grid" },
+      validation: (Rule) =>
+        Rule.max(4).error("A review can have up to 4 photos"),
+    }),
+
+    defineField({
       name: "createdAt",
       title: "Created At",
       type: "datetime",

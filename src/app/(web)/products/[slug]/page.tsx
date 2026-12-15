@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 import PaginatedProductList from "@/components/paginated-product-list";
 
-async function Category({ params }: { params: { slug: string } }) {
+async function Category({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
   if (!slug) notFound();
@@ -24,7 +24,7 @@ async function Category({ params }: { params: { slug: string } }) {
   if (!category) notFound();
 
   return (
-    <div className="md:mt-[6rem] mt-[9rem]">
+    <div className="mx-auto w-full max-w-[1440px] px-4 md:px-6 mt-7">
       <div className="  pb-5 max-w-[1550px] mx-auto pl-5">
         <Breadcrumb className=" ">
           <BreadcrumbList>
@@ -39,7 +39,7 @@ async function Category({ params }: { params: { slug: string } }) {
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
                 <Link href="/service" className=" font-bold text-sm">
-                  Collections
+                  Categories
                 </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
@@ -55,7 +55,7 @@ async function Category({ params }: { params: { slug: string } }) {
         </Breadcrumb>
       </div>
       <div
-        className="w-full h-[430px] mb-10 border bg-white rounded bg-contain bg-no-repeat bg-center px-5 flex items-center justify-center"
+        className="  mb-10 border  rounded-xl bg-contain bg-no-repeat bg-center px-5 py-28 flex items-center justify-center"
         style={{
           backgroundImage:
             category.image ?
