@@ -321,10 +321,10 @@ export function AdminStorePanel({
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-ink-dark md:text-xl">
+            <h2 className="text-base font-bold text-ink-dark">
               Checkout bank accounts
             </h2>
-            <p className="text-[12px] text-ink-light">
+            <p className="text-[11px] text-ink-light">
               Active accounts are shown to customers on the bank transfer
               checkout step.
             </p>
@@ -599,10 +599,10 @@ export function AdminReviewsPanel({ reviews }: { reviews: AdminReview[] }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-ink-dark md:text-xl">
+          <h2 className="text-base font-bold text-ink-dark">
             Customer reviews
           </h2>
-          <p className="text-[12px] text-ink-light">
+          <p className="text-[11px] text-ink-light">
             Verified product feedback submitted by signed-in shoppers. To remove
             a photo, open the review in Sanity Studio.
           </p>
@@ -614,7 +614,7 @@ export function AdminReviewsPanel({ reviews }: { reviews: AdminReview[] }) {
           options={ratingOptions}
           label="Filter reviews by rating"
           align="end"
-          className="text-[12px] font-semibold"
+          className="text-[11px] font-semibold"
         />
       </div>
 

@@ -404,10 +404,8 @@ export function AdminProductsPanel({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-ink-dark md:text-xl">
-            Products
-          </h2>
-          <p className="text-[12px] text-ink-light">
+          <h2 className="text-base font-bold text-ink-dark">Products</h2>
+          <p className="text-[11px] text-ink-light">
             Manage product prices, stock, sizes, categories, brands, and
             homepage flags.
           </p>
@@ -429,25 +427,27 @@ export function AdminProductsPanel({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-light">
             Total products
           </p>
-          <p className="mt-1 text-xl font-bold text-ink-dark">{stats.total}</p>
+          <p className="mt-1 text-base font-bold text-ink-dark">
+            {stats.total}
+          </p>
         </div>
         <div className="rounded-brand-md border border-line bg-white p-3.5 shadow-brand-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
             Low stock (≤ 5)
           </p>
-          <p className="mt-1 text-xl font-bold text-ink-dark">{stats.low}</p>
+          <p className="mt-1 text-base font-bold text-ink-dark">{stats.low}</p>
         </div>
         <div className="rounded-brand-md border border-line bg-white p-3.5 shadow-brand-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-red-700">
             Out of stock
           </p>
-          <p className="mt-1 text-xl font-bold text-ink-dark">{stats.out}</p>
+          <p className="mt-1 text-base font-bold text-ink-dark">{stats.out}</p>
         </div>
         <div className="rounded-brand-md border border-line bg-white p-3.5 shadow-brand-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">
             Promoted
           </p>
-          <p className="mt-1 text-xl font-bold text-ink-dark">
+          <p className="mt-1 text-base font-bold text-ink-dark">
             {stats.featured}
           </p>
         </div>
@@ -1154,10 +1154,8 @@ export function AdminTaxonomyPanel({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-ink-dark md:text-xl">
-            {plural}
-          </h2>
-          <p className="text-[12px] text-ink-light">
+          <h2 className="text-base font-bold text-ink-dark">{plural}</h2>
+          <p className="text-[11px] text-ink-light">
             {isCategory ?
               "Organise skincare products into browsable categories."
             : "Manage partner skincare brands displayed in the storefront."}
@@ -1219,13 +1217,13 @@ export function AdminTaxonomyPanel({
                 size="md"
               />
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-[14px] font-bold capitalize text-ink-dark">
+                <h3 className="truncate text-[13px] font-semibold capitalize text-ink-dark">
                   {item.name ?? "Unnamed"}
                 </h3>
                 <p className="truncate text-[11px] text-ink-light">
                   /{item.slug ?? ""}
                 </p>
-                <p className="mt-1 text-[12px] font-medium text-ink">
+                <p className="mt-1 text-[11px] font-medium text-ink">
                   {item.productCount}{" "}
                   {item.productCount === 1 ? "product" : "products"}
                 </p>

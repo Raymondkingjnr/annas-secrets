@@ -351,10 +351,8 @@ export function AdminBannersPanel({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-ink-dark md:text-xl">
-            Hero banners
-          </h2>
-          <p className="text-[12px] text-ink-light">
+          <h2 className="text-base font-bold text-ink-dark">Hero banners</h2>
+          <p className="text-[11px] text-ink-light">
             Slides for the home page hero. Every banner&apos;s button links to
             the products page.{" "}
             <span className="font-semibold text-ink">
