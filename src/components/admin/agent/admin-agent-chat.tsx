@@ -309,13 +309,13 @@ function EmptyState({
 }) {
   return (
     <div className="mx-auto flex h-full w-full max-w-2xl flex-col items-center justify-center py-6 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-subtle text-brand">
-        <Bot className="h-6 w-6" aria-hidden />
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-subtle text-brand">
+        <Bot className="h-5 w-5" aria-hidden />
       </div>
-      <h3 className="mt-3 text-lg font-bold text-ink-dark">
+      <h3 className="mt-3 text-sm font-bold text-ink-dark">
         How can I help with the store today?
       </h3>
-      <p className="mt-1 max-w-md text-[13px] text-ink-light">
+      <p className="mt-1 max-w-md text-[11px] text-ink-light">
         Add or update products, categories and brands, or ask about your
         catalogue. You review every change before it goes live.
       </p>
@@ -336,10 +336,10 @@ function EmptyState({
                 aria-hidden
               />
               <span className="min-w-0">
-                <span className="block text-[13px] font-semibold text-ink-dark group-hover:text-brand">
+                <span className="block text-[12px] font-semibold text-ink-dark group-hover:text-brand">
                   {suggestion.title}
                 </span>
-                <span className="mt-0.5 line-clamp-2 block text-[12px] text-ink-light">
+                <span className="mt-0.5 line-clamp-2 block text-[11px] font-thin text-ink-light">
                   {suggestion.prompt.endsWith(" ") ?
                     `${suggestion.prompt.trim()}…`
                   : suggestion.prompt}

@@ -8,8 +8,6 @@ import {
   Images,
   MessageSquare,
   Package,
-  Menu,
-  ShieldAlert,
   ShoppingBag,
   Sparkles,
   Tag,
@@ -23,6 +21,7 @@ import type {
   AdminTaxonomyItem,
 } from "@/lib/admin-types";
 import { cn } from "@/lib/utils";
+import { useAdminNavigation } from "@/components/admin/admin-shell";
 import AdminOrders from "@/components/admin/admin-orders";
 import {
   AdminProductsPanel,
@@ -51,7 +50,7 @@ export default function AdminWorkspace({
   initialData: AdminStudioData;
 }) {
   const [activeTab, setActiveTab] = React.useState<TabId>("orders");
-  const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const { sidebarOpen, closeSidebar } = useAdminNavigation();
   // Keep the assistant mounted after first open so switching tabs keeps the chat.
   const [assistantOpened, setAssistantOpened] = React.useState(false);
   const [orders, setOrders] = React.useState<AdminOrder[]>(initialData.orders);
@@ -133,39 +132,27 @@ export default function AdminWorkspace({
     <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-6 md:py-8">
       {/* Workspace intro + notices */}
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open admin navigation"
-            aria-expanded={sidebarOpen}
-            aria-controls="admin-section-sidebar"
-            className="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-brand-sm border border-line bg-white text-ink-dark shadow-brand-sm transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 lg:hidden"
-          >
-            <Menu className="h-5 w-5" aria-hidden />
-          </button>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink-dark md:text-[28px]">
-              Store Management
-            </h1>
-            <p className="mt-0.5 text-[13px] text-ink-light">
-              Manage orders, products, categories, brands, home page banners,
-              delivery settings, and reviews.
-            </p>
-          </div>
+        <div>
+          <h1 className="md:text-lg text-base font-bold tracking-tight text-ink-dark">
+            Store Management
+          </h1>
+          <p className="mt-0.5 text-[12px] text-ink-light">
+            Manage orders, products, categories, brands, home page banners,
+            delivery settings, and reviews.
+          </p>
         </div>
 
-        <div className="flex items-start gap-2 rounded-brand-md border border-amber-200 bg-amber-50/80 px-3 py-2 text-[12px] text-amber-900 lg:max-w-md">
+        {/* <div className="flex items-start gap-2 rounded-brand-md border border-amber-200 bg-amber-50/80 px-3 py-2 text-[12px] text-amber-900 lg:max-w-md">
           <ShieldAlert
             className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
             aria-hidden
           />
           <p>
-            <span className="font-semibold">Temporary access mode:</span> any
+            <span className="font-semibold text-[11px]">Temporary access mode:</span> any
             signed-in Clerk user can view and save changes directly to Sanity.
             Restrict this route to admin roles before production.
           </p>
-        </div>
+        </div> */}
       </div>
 
       <div className="flex items-start gap-5 lg:gap-7">
@@ -173,7 +160,7 @@ export default function AdminWorkspace({
           <button
             type="button"
             aria-label="Close admin navigation"
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeSidebar}
             className="fixed inset-0 z-40 bg-ink-dark/40 lg:hidden"
           />
         )}
@@ -192,7 +179,7 @@ export default function AdminWorkspace({
             <p className="text-sm font-bold text-ink-dark">Admin sections</p>
             <button
               type="button"
-              onClick={() => setSidebarOpen(false)}
+              onClick={closeSidebar}
               aria-label="Close admin navigation"
               className="flex h-9 w-9 items-center justify-center rounded-brand-sm border border-line bg-white text-ink-dark"
             >
@@ -210,7 +197,7 @@ export default function AdminWorkspace({
                   onClick={() => {
                     setActiveTab(tab.id);
                     if (tab.id === "assistant") setAssistantOpened(true);
-                    setSidebarOpen(false);
+                    closeSidebar();
                   }}
                   aria-current={active ? "page" : undefined}
                   className={cn(

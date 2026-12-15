@@ -471,10 +471,10 @@ export default function AdminOrders({
       {embedded ?
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-ink-dark md:text-xl">
+            <h2 className="text-base font-bold text-ink-dark ">
               Customer orders
             </h2>
-            <p className="text-[12px] text-ink-light">
+            <p className="text-[11px] text-ink-light">
               Live from Sanity. Status updates save directly.
             </p>
           </div>
@@ -535,11 +535,6 @@ export default function AdminOrders({
               className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
               aria-hidden
             />
-            <p className="min-w-0">
-              <span className="font-semibold">Temporary access mode:</span> any
-              signed-in Clerk user can currently access this page and update
-              order statuses. Restrict to admin roles before production.
-            </p>
           </div>
         </>
       }
@@ -553,7 +548,7 @@ export default function AdminOrders({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-light">
             Total orders
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-ink-dark">
+          <p className="mt-1.5 text-base font-bold text-ink-dark">
             {counts.all}
           </p>
         </div>
@@ -561,7 +556,7 @@ export default function AdminOrders({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
             Pending confirmation
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-ink-dark">
+          <p className="mt-1.5 text-base font-bold text-ink-dark">
             {counts.pending}
           </p>
         </div>
@@ -569,7 +564,7 @@ export default function AdminOrders({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-700">
             Paid / to fulfill
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-ink-dark">
+          <p className="mt-1.5 text-base font-bold text-ink-dark">
             {counts.paid}
           </p>
         </div>
@@ -577,7 +572,7 @@ export default function AdminOrders({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-light">
             Active revenue
           </p>
-          <p className="mt-1.5 truncate text-xl font-bold text-ink-dark md:text-2xl">
+          <p className="mt-1.5 truncate text-base font-bold text-ink-dark">
             {formatNaira(counts.activeRevenue)}
           </p>
         </div>
@@ -707,10 +702,10 @@ export default function AdminOrders({
       {orders.length === 0 ?
         <div className="flex flex-col items-center rounded-brand-lg border border-line bg-white px-6 py-16 text-center">
           <Package className="h-8 w-8 text-ink-light" aria-hidden />
-          <h2 className="mt-3 text-[16px] font-semibold text-ink-dark">
+          <h2 className="mt-3 text-base font-semibold text-ink-dark">
             No orders yet
           </h2>
-          <p className="mt-1 max-w-sm text-[13px] text-ink-light">
+          <p className="mt-1 max-w-sm text-[12px] text-ink-light">
             Orders placed by customers at checkout will appear here for
             confirmation and fulfillment.
           </p>
@@ -718,10 +713,10 @@ export default function AdminOrders({
       : filtered.length === 0 ?
         <div className="flex flex-col items-center rounded-brand-lg border border-line bg-white px-6 py-16 text-center">
           <Search className="h-8 w-8 text-ink-light" aria-hidden />
-          <h2 className="mt-3 text-[16px] font-semibold text-ink-dark">
+          <h2 className="mt-3 text-base font-semibold text-ink-dark">
             No matching orders
           </h2>
-          <p className="mt-1 text-[13px] text-ink-light">
+          <p className="mt-1 text-[12px] text-ink-light">
             Try clearing your search or switching the status filter.
           </p>
           <button
