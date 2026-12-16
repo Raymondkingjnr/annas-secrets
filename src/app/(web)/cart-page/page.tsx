@@ -36,7 +36,10 @@ const TRUST = [
 ];
 
 const checkoutBtn =
-  "flex h-9 w-full items-center justify-center rounded-lg bg-brand text-[14px] font-semibold text-white shadow-brand-sm transition-colors hover:bg-brand-hover";
+  "flex h-9 w-full items-center justify-center rounded-brand-pill bg-brand text-[13px] font-semibold text-white shadow-brand-sm transition-colors hover:bg-brand-hover";
+
+const whatsappBtn =
+  "flex h-9 w-full items-center justify-center gap-2 rounded-brand-pill bg-whatsapp text-[13px] font-semibold text-white transition-opacity hover:opacity-90";
 
 // Signed in → /checkout. Signed out → sign in, then land on /checkout.
 const CheckoutButton = ({
@@ -80,6 +83,16 @@ const CartPage = () => {
     0,
   );
   const money = (n: number) => `${naira_sign}${currencyFormatter(n)}`;
+  const whatsappMessage = [
+    "Hello Annas Secrets, I would like to buy:",
+    ...items.map(({ product, quantity }) => {
+      const price = getEffectivePrice(product);
+      return `• ${product.name ?? "Product"} — Qty ${quantity} × ${money(price)} = ${money(price * quantity)}`;
+    }),
+    `Subtotal: ${money(subtotal)}`,
+    "Please help me place this order.",
+  ].join("\n");
+  const whatsappHref = `${STORE.whatsapp.href}?text=${encodeURIComponent(whatsappMessage)}`;
 
   if (!hydrated) return <Loader />;
 
@@ -125,7 +138,7 @@ const CartPage = () => {
             </p>
             <Link
               href="/products"
-              className="mt-5 rounded-brand-pill bg-brand px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover"
+              className="mt-5 rounded-brand-pill bg-brand px-5 h-9 text-[12px] font-semibold text-white transition-colors hover:bg-brand-hover"
             >
               Continue shopping
             </Link>
@@ -150,13 +163,13 @@ const CartPage = () => {
               <div className="flex items-center justify-between gap-3 pt-5">
                 <Link
                   href="/products"
-                  className="inline-flex h-9 items-center rounded-lg border border-brand px-5 text-[13px] font-semibold text-brand transition-colors hover:bg-brand-subtle"
+                  className="inline-flex h-9 items-center rounded-brand-pill border border-brand px-5 text-[13px] font-semibold text-brand transition-colors hover:bg-brand-subtle"
                 >
                   Continue Shopping
                 </Link>
                 {confirmClear ?
-                  <div className="flex items-center gap-3 text-[13px]">
-                    <span className="text-ink">Remove all items?</span>
+                  <div className="flex  items-center gap-3 text-[13px]">
+                    {/* <span className="text-ink">Remove all items?</span> */}
                     <button
                       type="button"
                       onClick={() => {
@@ -219,6 +232,15 @@ const CartPage = () => {
                     </span>
                   </div>
                   <CheckoutButton />
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={whatsappBtn}
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden />
+                    Buy from WhatsApp
+                  </a>
                   <div className="grid grid-cols-3 gap-2 border-t border-line-light pt-4">
                     {TRUST.map(({ icon: Icon, title, text }) => (
                       <div

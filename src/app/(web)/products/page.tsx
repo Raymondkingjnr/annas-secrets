@@ -272,14 +272,14 @@ const Products = () => {
           </ol>
         </nav>
 
-        <section className="mt-5 overflow-hidden rounded-brand-lg border border-line bg-gradient-to-br from-cream-card/80 via-cream-page to-white px-6 py-10">
-          <span className="inline-block rounded-brand-pill bg-brand-subtle px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand md:text-[11px]">
+        <section className="mt-5 overflow-hidden rounded-brand-lg border border-line bg-gradient-to-br from-cream-card/80 via-cream-page to-white px-3 py-5">
+          <span className="inline-block rounded-brand-pill bg-brand-subtle px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand">
             Skincare that works
           </span>
-          <h1 className="mt-4 break-words text-xl font-bold tracking-tight text-ink-dark">
+          <h1 className="mt-4 break-words text-base font-bold tracking-tight text-ink-dark">
             {title}.
           </h1>
-          <p className="mt-4 max-w-xl text-[13px] font-semibold leading-relaxed text-ink">
+          <p className="mt-4 max-w-xl text-[11px] font-semibold leading-relaxed text-ink">
             Browse our full collection by category, then narrow it down with
             filters, availability and price controls.
           </p>

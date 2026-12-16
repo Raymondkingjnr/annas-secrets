@@ -103,7 +103,7 @@ const ProductCard = ({ product }: { product: CardProduct }) => {
             height={190}
             sizes="(max-width: 768px) 45vw, 200px"
             className={cn(
-              "h-[160px] w-auto object-contain md:h-[185px]",
+              "h-[160px] w-auto object-cover md:h-[185px] rounded",
               isOutOfStock && "opacity-50",
             )}
           />
