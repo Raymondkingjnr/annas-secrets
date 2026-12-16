@@ -786,14 +786,14 @@ const CheckoutPage = () => {
                       <div className="flex items-center justify-between gap-3 pt-1">
                         <Link
                           href="/cart-page"
-                          className="flex items-center gap-2 rounded-[12px] border border-line bg-white px-4 py-2.5 text-[13px] font-bold text-ink-dark transition-colors hover:bg-cream-card"
+                          className="flex items-center gap-2 rounded-brand-pill border border-line bg-white px-4 h-9 text-[13px] font-sembold text-ink-dark transition-colors hover:bg-cream-card"
                         >
                           <ArrowLeft className="h-4 w-4" aria-hidden />
                           Back to cart
                         </Link>
                         <button
                           type="submit"
-                          className="flex items-center gap-2 rounded-[12px] bg-brand px-5 py-2.5 text-[13px] font-bold text-white shadow-brand-sm transition-colors hover:bg-brand-hover"
+                          className="flex items-center gap-2 rounded-brand-pill bg-brand px-5 h-9 text-[13px] font-semibold text-white shadow-brand-sm transition-colors hover:bg-brand-hover"
                         >
                           Continue to payment
                           <ArrowRight className="h-4 w-4" aria-hidden />

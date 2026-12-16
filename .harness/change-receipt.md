@@ -1,22 +1,21 @@
 # Change receipt
 
 ```
-OBJECTIVE:        Put the mobile admin sidebar menu button in the navbar and remove it from the workspace heading.
+OBJECTIVE:        Add a cart action that opens WhatsApp with the cart product names and prices.
 CHANGED:
-  - Added a client `AdminShell` for the sticky admin navbar and shared sidebar state.
-  - Moved the mobile menu button from the workspace heading to the navbar, shown on the admin workspace route.
-  - Kept the sidebar drawer backdrop, close button, and close-on-selection behavior.
+  - Added a “Buy from WhatsApp” link to the cart order summary.
+  - Prefilled the WhatsApp message with each product name, quantity, effective unit price, line total, and cart subtotal using `STORE.whatsapp.href`.
 VERIFIED:
-  - Prettier on the touched TSX files completed.
-  - `env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/Users/user pnpm lint` -> exit 0, no warnings.
+  - Prettier on `src/app/(web)/cart-page/page.tsx` completed.
+  - `env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/Users/user pnpm lint` -> exit 0 with two unused-import warnings (`src/app/(web)/page.tsx` and `src/components/admin/admin-shell.tsx`).
   - `env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/Users/user pnpm exec tsc --noEmit` -> exit 0 (0 errors).
-  - `git diff --check` on touched files -> exit 0.
+  - `git diff --check` on the touched cart page -> exit 0.
 NOT VERIFIED:
-  - Browser review at mobile and desktop widths.
+  - Browser click-through and WhatsApp message rendering.
 DECISIONS:
-  - Kept the shared admin header unchanged; the menu toggle sits alongside the workspace title and only controls section navigation.
+  - Used the effective cart price, so discounted products send the sale amount. WhatsApp opens in a new tab.
 RISKS:
-  - Navbar and drawer interaction still need a browser check at narrow and wide viewport sizes.
+  - None known beyond the missing browser check.
 APPROVAL NEEDED: None.
 HARNESS UPDATE:   None.
 ```

@@ -28,7 +28,7 @@ export default async function Home() {
     <div className="bg-cream-page text-ink">
       <Hero banners={banners} />
       <Collection />
-      <BrandsCom />
+      {/* <BrandsCom /> */}
       <ShopGoal />
       <BestSelling />
       <NewArrival />

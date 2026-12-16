@@ -120,14 +120,14 @@ const CollectionListing = ({
         </nav>
 
         {/* Hero */}
-        <section className="mt-5 overflow-hidden rounded-brand-lg border border-line bg-gradient-to-br from-cream-card/80 via-cream-page to-white px-6 py-8 md:px-8">
+        <section className="mt-5 overflow-hidden rounded-brand-lg border border-line bg-gradient-to-br from-cream-card/80 via-cream-page to-white px-3 py-5">
           <span className="inline-block rounded-brand-pill bg-brand-subtle px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand md:text-[11px]">
             {eyebrow}
           </span>
-          <h1 className="mt-4 text-xl font-bold tracking-tight text-ink-dark">
+          <h1 className="mt-4 text-base font-bold tracking-tight text-ink-dark">
             {title}
           </h1>
-          <p className="mt-4 max-w-2xl font-semibold text-[13px] leading-relaxed text-ink md:text-[15px]">
+          <p className="mt-2 max-w-2xl font-semibold text-[11px] leading-relaxed text-ink">
             {description}
           </p>
         </section>

@@ -4,6 +4,7 @@ Durable state for agents and humans. Keep it short; newest first in each section
 
 ## Facts
 
+- Cart has a “Buy from WhatsApp” action using `STORE.whatsapp.href`; it opens a prefilled message with product names, quantities, effective prices, line totals, and subtotal. Typecheck passes; browser click-through not checked. 2026-12-16
 - Admin Studio section tabs now render as a spaced left sidebar on desktop and a menu-triggered slide-in drawer on mobile. `pnpm lint` and `pnpm exec tsc --noEmit` pass under a clean environment; browser review remains. 2026-12-15
 - Mobile admin sidebar toggle moved into the sticky navbar via `AdminShell`; workspace heading no longer contains the menu button. Clean-environment lint and typecheck pass. 2026-12-16
 - Product pricing now keeps `price` as the original price and adds optional `discountPrice`; effective price is the discount only when it is non-negative and lower than `price`. Implementation is pending runtime verification and Sanity typegen because local Node exits with `SecItemCopyMatching failed -50`. 2026-12-15
