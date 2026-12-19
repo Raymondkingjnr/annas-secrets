@@ -7,19 +7,21 @@ import {
   ArrowUp,
   Bot,
   Info,
-  PackagePlus,
+  LayoutGrid,
+  PackageMinus,
   PenSquare,
   RefreshCw,
-  Search,
   Square,
+  Star,
   TrendingDown,
+  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   AgentMessage,
   AgentThinking,
 } from "@/components/admin/agent/agent-message";
-import PublishDraftsButton from "@/components/admin/agent/publish-drafts-dialog";
+// import PublishDraftsButton from "@/components/admin/agent/publish-drafts-dialog";
 import { useAdminAgentChat } from "@/components/admin/agent/use-admin-agent-chat";
 import { useAgentDrafts } from "@/components/admin/agent/use-agent-drafts";
 
@@ -27,10 +29,26 @@ const MAX_INPUT = 4000;
 
 const SUGGESTIONS = [
   {
-    icon: PackagePlus,
-    title: "Add a product",
+    icon: TrendingUp,
+    title: "Best sellers",
+    prompt: "What are my top-selling products in the last 30 days?",
+  },
+  {
+    icon: TrendingDown,
+    title: "Slow sellers",
     prompt:
-      "Add a new product: name, brand, category, original price in naira, optional discount price, size and stock. Ask me for anything you need.",
+      "Which products sold the least or nothing at all in the last 30 days?",
+  },
+  {
+    icon: LayoutGrid,
+    title: "Top categories",
+    prompt: "Which categories sell the most in the last 30 days?",
+  },
+  {
+    icon: Star,
+    title: "Customer reviews",
+    prompt:
+      "Summarise customer reviews: best and worst rated products, and what customers are saying recently.",
   },
   {
     icon: PenSquare,
@@ -38,15 +56,9 @@ const SUGGESTIONS = [
     prompt: "Update the original price or discount price of ",
   },
   {
-    icon: TrendingDown,
+    icon: PackageMinus,
     title: "Low stock",
     prompt: "Which products have 5 or fewer items left in stock?",
-  },
-  {
-    icon: Search,
-    title: "Missing details",
-    prompt:
-      "List products that are missing a description, image, size or category.",
   },
 ] as const;
 
@@ -158,7 +170,7 @@ export default function AdminAgentChat() {
             <span className="hidden sm:inline">New chat</span>
           </button>
 
-          <PublishDraftsButton
+          {/* <PublishDraftsButton
             drafts={drafts.drafts}
             loadState={drafts.loadState}
             loadError={drafts.loadError}
@@ -166,7 +178,7 @@ export default function AdminAgentChat() {
             disabled={isBusy}
             onRetry={() => void drafts.refresh()}
             onPublish={drafts.publish}
-          />
+          /> */}
         </div>
       </header>
 
@@ -249,7 +261,7 @@ export default function AdminAgentChat() {
               placeholder={
                 awaitingApproval ?
                   "Approve or decline the change above first…"
-                : "Ask about orders, products or stock, or tell me what to add or update…"
+                : "Ask about sales, reviews, products or stock, or tell me what to update…"
               }
               disabled={awaitingApproval}
               className="max-h-[150px] min-h-[15px] flex-1 resize-none bg-transparent py-1.5 text-[13px] text-ink-dark placeholder:text-ink-light focus:outline-none disabled:cursor-not-allowed"
@@ -316,8 +328,8 @@ function EmptyState({
         How can I help with the store today?
       </h3>
       <p className="mt-1 max-w-md text-[11px] text-ink-light">
-        Add or update products, categories and brands, or ask about your
-        catalogue. You review every change before it goes live.
+        Update existing products, see best and slow sellers, top categories and
+        customer reviews. You review every change before it goes live.
       </p>
 
       <div className="mt-6 grid w-full gap-2.5 sm:grid-cols-2">

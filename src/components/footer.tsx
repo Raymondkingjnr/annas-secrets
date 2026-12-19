@@ -1,7 +1,8 @@
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { STORE } from "@/lib/store-info";
 import { containerClass } from "@/components/section-header";
 import NewsletterForm from "@/components/newsletter-form";
+import { WhatsappIcon } from "@/asset/icons/whatsapp";
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -48,10 +49,7 @@ const Footer = () => {
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 transition-colors hover:text-white"
               >
-                <MessageCircle
-                  className="h-4 w-4 shrink-0 text-brand-light"
-                  aria-hidden
-                />
+                <WhatsappIcon aria-hidden />
                 WhatsApp: {STORE.whatsapp.label}
               </a>
             </li>

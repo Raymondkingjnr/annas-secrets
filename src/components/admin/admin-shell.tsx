@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createContext, useContext, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ClerkLoaded, SignedIn, UserButton } from "@clerk/nextjs";
-import { ArrowLeft, ExternalLink, Menu } from "lucide-react";
+import { ArrowLeft, Menu } from "lucide-react";
 import { brandImage } from "@/asset";
 
 type AdminNavigationContextValue = {

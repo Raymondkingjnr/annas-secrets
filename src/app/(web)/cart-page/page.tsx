@@ -4,13 +4,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ChevronRight,
-  MapPin,
-  MessageCircle,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { ChevronRight, MapPin, ShieldCheck, Trash2 } from "lucide-react";
 import {
   ClerkLoaded,
   ClerkLoading,
@@ -28,10 +22,15 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { currencyFormatter } from "@/utilis/formatter";
 import useBasketStore from "@/store/store";
 import { getEffectivePrice } from "@/lib/product-pricing";
+import { WhatsappIcon, WhatsappIconGreen } from "@/asset/icons/whatsapp";
 
 const TRUST = [
   { icon: ShieldCheck, title: "Secure checkout", text: "Signed-in orders" },
-  { icon: MessageCircle, title: "WhatsApp help", text: STORE.whatsapp.label },
+  {
+    icon: WhatsappIcon,
+    title: "WhatsApp help",
+    text: STORE.whatsapp.label,
+  },
   { icon: MapPin, title: "Visit our store", text: "Onitsha" },
 ];
 
@@ -238,7 +237,7 @@ const CartPage = () => {
                     rel="noopener noreferrer"
                     className={whatsappBtn}
                   >
-                    <MessageCircle className="h-4 w-4" aria-hidden />
+                    <WhatsappIconGreen fill={"#22b71f"} aria-hidden />
                     Buy from WhatsApp
                   </a>
                   <div className="grid grid-cols-3 gap-2 border-t border-line-light pt-4">

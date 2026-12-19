@@ -30,6 +30,7 @@ type DraftForPublish = {
   imageRef: string | null;
   categoryCount: number | null;
   brandRef: string | null;
+  isNew: boolean;
 };
 
 type Skipped = { id: string; title: string; reason: string };
@@ -164,6 +165,17 @@ export async function POST(req: Request) {
   for (const draft of ordered) {
     const publishedId = draft._id.slice("drafts.".length);
     const title = draft.name?.trim() || "Untitled";
+
+    // The assistant only updates products; new ones go through the product panel.
+    if (draft._type === "product" && draft.isNew) {
+      skipped.push({
+        id: publishedId,
+        title,
+        reason:
+          "New products can't be published from here. Add it in the Products panel.",
+      });
+      continue;
+    }
 
     const problem = missingFields(draft);
     if (problem) {
