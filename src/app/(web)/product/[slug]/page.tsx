@@ -3,14 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  Banknote,
-  ChevronRight,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Store,
-} from "lucide-react";
+import { Banknote, ChevronRight, MapPin, Phone, Store } from "lucide-react";
 import { getProductDetail, type ProductDetail } from "@/lib/api";
 import { getEffectivePrice, hasValidDiscount } from "@/lib/product-pricing";
 import { imageUrl } from "@/lib/image-url";
@@ -36,6 +29,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { WhatsappIcon, WhatsappIconGreen } from "@/asset/icons/whatsapp";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -65,7 +59,7 @@ const FAQS = [
 
 const VALUE_PROPS = [
   {
-    icon: MessageCircle,
+    icon: WhatsappIcon,
     title: "Order on WhatsApp",
     text: STORE.whatsapp.label,
   },
@@ -433,7 +427,7 @@ async function ProductPage({ params }: PageProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-brand-pill bg-whatsapp px-5 py-3 text-sm font-bold text-white shadow-brand-md transition-opacity hover:opacity-90"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden />
+              <WhatsappIconGreen aria-hidden />
               WhatsApp ({STORE.whatsapp.label})
             </a>
             <a

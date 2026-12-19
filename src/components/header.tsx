@@ -7,11 +7,9 @@ import useSWR from "swr";
 import {
   ChevronDown,
   Heart,
-  LayoutDashboard,
   LayoutGrid,
   MapPin,
   Menu,
-  MessageCircle,
   Phone,
   ShoppingCart,
   UserRound,
@@ -42,9 +40,10 @@ import SearchInput from "./Search-input";
 import { naira_sign } from "./product-card";
 import type { CardCategory } from "./collection-card";
 import { containerClass } from "./section-header";
+import { WhatsappIcon } from "@/asset/icons/whatsapp";
 
 // Store management screen; any signed-in user can open it.
-const ADMIN_HREF = "/admin-studio-annesecret";
+// const ADMIN_HREF = "/admin-studio-annesecret";
 
 const WHATSAPP = STORE.whatsapp;
 const PHONE = STORE.phone;
@@ -123,10 +122,7 @@ const Header = () => {
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 transition-colors hover:text-brand"
             >
-              <MessageCircle
-                className="h-4 w-4 shrink-0 text-brand"
-                aria-hidden
-              />
+              <WhatsappIcon aria-hidden />
               WhatsApp: {WHATSAPP.label}
             </a>
           </div>
@@ -143,7 +139,7 @@ const Header = () => {
             rel="noopener noreferrer"
             className="flex items-center gap-1 text-brand md:hidden"
           >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+            <WhatsappIcon aria-hidden />
             WhatsApp
           </a>
         </div>
@@ -260,7 +256,7 @@ const Header = () => {
                 <SignedIn>
                   <div className="flex items-center gap-2">
                     <UserButton>
-                      <UserButton.MenuItems>
+                      {/* <UserButton.MenuItems>
                         <UserButton.Link
                           label="Admin Studio"
                           labelIcon={
@@ -268,7 +264,7 @@ const Header = () => {
                           }
                           href={ADMIN_HREF}
                         />
-                      </UserButton.MenuItems>
+                      </UserButton.MenuItems> */}
                     </UserButton>
                     <Link
                       href="/order"
@@ -404,7 +400,7 @@ const Header = () => {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-brand"
               >
-                <MessageCircle className="h-4 w-4 text-brand" aria-hidden />
+                <WhatsappIcon aria-hidden />
                 WhatsApp: {WHATSAPP.label}
               </a>
               <a

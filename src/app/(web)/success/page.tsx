@@ -11,7 +11,6 @@ import {
   Copy,
   Landmark,
   MapPin,
-  MessageCircle,
   PackageCheck,
   Phone,
   Store,
@@ -30,6 +29,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { currencyFormatter } from "@/utilis/formatter";
 import type { Product } from "../../../../sanity.types";
+import { WhatsappIconGreen } from "@/asset/icons/whatsapp";
 
 // Saved to sessionStorage by the checkout page right after the order is created.
 type SuccessOrder = {
@@ -123,7 +123,7 @@ const SuccessPage = () => {
 
   if (!order?.orderNumber) {
     return (
-      <div className="bg-cream-page px-4 py-16">
+      <div className="bg-cream-page px-4 py-16 h-screen grid place-items-center">
         <div className="mx-auto flex max-w-md flex-col items-center rounded-brand-lg border border-line bg-white px-6 py-12 text-center">
           <PackageCheck className="h-10 w-10 text-brand" aria-hidden />
           <h1 className="mt-4 text-lg font-bold text-ink-dark">
@@ -421,7 +421,7 @@ const SuccessPage = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
           >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+            <WhatsappIconGreen aria-hidden />
             WhatsApp us
           </a>
         </p>

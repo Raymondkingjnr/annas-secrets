@@ -149,6 +149,8 @@ function toolLabel(name: string) {
     update_document: "Update draft",
     query_documents: "Look up content",
     search_documents: "Search content",
+    get_sales_report: "Check sales",
+    get_review_summary: "Check reviews",
   };
   return (
     known[name] ??

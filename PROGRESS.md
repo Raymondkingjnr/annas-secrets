@@ -4,6 +4,9 @@ Durable state for agents and humans. Keep it short; newest first in each section
 
 ## Facts
 
+- Admin assistant (`src/lib/admin-agent.ts`) is update-only for products: instruction forbids creating them and `/api/admin/agent/publish` skips new product drafts (`isNew`). Server-side tools `get_sales_report` (units per product/category from non-cancelled orders, last N days; `buildSalesReport`) and `get_review_summary` return totals only, so orders stay out of the agent's read filter. Lint, tsc, scratch test of `buildSalesReport` pass; queries run read-only on `production` (0 orders, 0 reviews today). Not tried in a live chat. 2026-12-19
+- Store contact details read from `NEXT_PUBLIC_STORE_*` env vars in `src/lib/store-info.ts`, falling back to the current values; changing them needs a rebuild. 2026-12-19
+
 - Cart has a “Buy from WhatsApp” action using `STORE.whatsapp.href`; it opens a prefilled message with product names, quantities, effective prices, line totals, and subtotal. Typecheck passes; browser click-through not checked. 2026-12-16
 - Admin Studio section tabs now render as a spaced left sidebar on desktop and a menu-triggered slide-in drawer on mobile. `pnpm lint` and `pnpm exec tsc --noEmit` pass under a clean environment; browser review remains. 2026-12-15
 - Mobile admin sidebar toggle moved into the sticky navbar via `AdminShell`; workspace heading no longer contains the menu button. Clean-environment lint and typecheck pass. 2026-12-16

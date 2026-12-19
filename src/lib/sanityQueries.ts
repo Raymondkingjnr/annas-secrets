@@ -615,6 +615,42 @@ export const getAgentDraftsByIdsQuery = groq`
     stock,
     "imageRef": image.asset._ref,
     "categoryCount": count(categories),
-    "brandRef": brand._ref
+    "brandRef": brand._ref,
+    "isNew": count(*[_id == string::split(^._id, "drafts.")[1]]) == 0
   }
 `;
+
+/**
+ * Sales data for the admin assistant: units per product from non-cancelled
+ * orders since $since. Only product refs and quantities, no customer details.
+ */
+export const getAgentSalesQuery = groq`{
+  "lines": *[
+    _type == "order" && status != "cancelled" && OrderDate >= $since
+  ].products[]{ "id": product._ref, quantity },
+  "products": *[_type == "product" && !(_id in path("drafts.**"))]{
+    _id,
+    name,
+    stock,
+    "categories": categories[]->{ _id, name }
+  }
+}`;
+
+/** Review summary per reviewed product, plus the latest reviews, for the admin assistant. */
+export const getAgentReviewsQuery = groq`{
+  "products": *[
+    _type == "product" && !(_id in path("drafts.**")) &&
+    count(*[_type == "review" && product._ref == ^._id]) > 0
+  ]{
+    _id,
+    name,
+    "rating": math::avg(*[_type == "review" && product._ref == ^._id].rating),
+    "reviewCount": count(*[_type == "review" && product._ref == ^._id])
+  },
+  "recent": *[_type == "review"] | order(coalesce(createdAt, _createdAt) desc)[0...20]{
+    "product": product->name,
+    rating,
+    comment,
+    "createdAt": coalesce(createdAt, _createdAt)
+  }
+}`;

@@ -7,7 +7,7 @@ import BackToTopButton from "@/components/bact-to-top";
 import Testimonials from "@/components/testimonials";
 import Collection from "@/components/collection";
 import NewArrival from "@/components/new-arrivals";
-import BrandsCom from "@/components/brands";
+// import BrandsCom from "@/components/brands";
 import { getBanners, type HeroBanner } from "@/lib/api";
 
 // If Sanity is unreachable, the hero falls back to its default slides
